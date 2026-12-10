@@ -325,35 +325,6 @@ extension DateTimeX on DateTime {
 
     return deltaMicroseconds >= 0 ? 'in $phrase' : '$phrase ago';
   }
-
-  // bool get isYesterday => subtract(const Duration(days: 1)).isToday;
-  // bool get isTomorrow => add(const Duration(days: 1)).isToday;
-  // bool get isWeekend =>
-  //     weekday == DateTime.saturday || weekday == DateTime.sunday;
-  // bool get isWeekday => !isWeekend;
-  // bool get isPast => isBefore(DateTime.now());
-  // bool get isFuture => isAfter(DateTime.now());
-
-  // // Start/end of time periods
-  // DateTime get startOfDay => DateTime(year, month, day);
-  // DateTime get endOfDay => DateTime(year, month, day, 23, 59, 59, 999);
-  // DateTime get startOfMonth => DateTime(year, month);
-  // DateTime get startOfYear => DateTime(year);
-
-  // Human-readable
-  String get timeAgo {
-    final diff = DateTime.now().difference(this);
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 30) return '${diff.inDays}d ago';
-    return '$day/$month/$year';
-  }
-
-  // Arithmetic helpers
-  DateTime addDays(int days) => add(Duration(days: days));
-  DateTime subtractDays(int days) => subtract(Duration(days: days));
-  // int get daysInMonth => DateTime(year, month + 1, 0).day;
 }
 
 /// Extension on nullable [DateTime] values.

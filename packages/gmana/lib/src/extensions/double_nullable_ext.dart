@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 /// Specific extensions for nullable [double] to preserve explicit type contracts.
 extension DoubleNullableX on double? {
   /// Checks if the value is null or `NaN`.
@@ -33,22 +31,4 @@ extension DoubleNullableX on double? {
   /// Applies [transform] only when the value is non-null.
   R? mapNotNull<R>(R Function(double value) transform) =>
       this == null ? null : transform(this!);
-
-  bool approxEqual(double other, {double epsilon = 1e-9}) =>
-      (this! - other).abs() < epsilon;
-
-  // Angle conversions
-  double get toRadians => this! * math.pi / 180;
-  double get toDegrees => this! * 180 / math.pi;
-}
-
-extension DoubleExtensions on double {
-  double get rounded2 => double.parse(toStringAsFixed(2));
-  double clampTo(double min, double max) => clamp(min, max).toDouble();
-  bool approxEqual(double other, {double epsilon = 1e-9}) =>
-      (this - other).abs() < epsilon;
-
-  // Angle conversions
-  double get toRadians => this * math.pi / 180;
-  double get toDegrees => this * 180 / math.pi;
 }

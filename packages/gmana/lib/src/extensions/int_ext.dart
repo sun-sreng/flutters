@@ -161,6 +161,11 @@ extension IntX on int {
     return this;
   }
 
+  /// Whether this value equals the sum of its proper divisors.
+  ///
+  /// ```dart
+  /// 28.isPerfect; // true (1 + 2 + 4 + 7 + 14)
+  /// ```
   bool get isPerfect {
     if (this < 2) return false;
     var sum = 1;
@@ -172,20 +177,4 @@ extension IntX on int {
     }
     return sum == this;
   }
-
-  // Duration helpers — makes code read like prose
-  Duration get microseconds => Duration(microseconds: this);
-  Duration get milliseconds => Duration(milliseconds: this);
-  Duration get seconds => Duration(seconds: this);
-  Duration get minutes => Duration(minutes: this);
-  Duration get hours => Duration(hours: this);
-  Duration get days => Duration(days: this);
-
-  // Iteration helpers
-  List<int> get range => List.generate(this, (i) => i); // [0..n)
-
-  // Formatting
-  String padded(int width) => toString().padLeft(width, '0');
-  String get binary => toRadixString(2);
-  String get hex => '0x${toRadixString(16).toUpperCase()}';
 }

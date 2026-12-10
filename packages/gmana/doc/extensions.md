@@ -677,14 +677,14 @@ list.swap(0, 2);                // mutates -> [3, 2, 1]
 ['a', 'b', 'c'].moved(0, 2)     // ['b', 'c', 'a']
 [1, 2, 3, 4].rotated(1)         // [2, 3, 4, 1]
 [1, 2, 3, 4].rotated(-1)        // [4, 1, 2, 3]
-[1, 2, 3].shuffled(Random(7))   // seeded copy, source untouched
+[1, 2, 3].shuffled             // shuffled copy, source untouched
 ```
 
 ### Transformation
 
 ```dart
 [1, 2, 3, 4].replaceWhere((e) => e.isEven, (e) => e * 10); // [1, 20, 3, 40]
-[3, 1, 3, 2, 1].distinct();     // [3, 1, 2]  — first-seen order
+[3, 1, 3, 2, 1].distinct;       // [3, 1, 2]  — first-seen order
 [1, 2, 3, 4].takeLast(2);       // [3, 4]
 [1, 2, 3, 4].dropLast(2);       // [1, 2]
 ```

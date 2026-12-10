@@ -239,9 +239,11 @@ void main() {
       expect(<int>[].rotated(2), isEmpty);
     });
 
-    test('shuffled is deterministic with a seeded Random', () {
+    test('shuffled returns a permutation and leaves the source untouched', () {
       final source = [1, 2, 3, 4, 5];
-      expect(source.shuffled, source.shuffled);
+      final result = source.shuffled;
+      expect(result, unorderedEquals(source));
+      expect(result, isNot(same(source)));
       expect(source, [1, 2, 3, 4, 5]);
     });
   });

@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math' as math;
 
 /// Extension on [Iterable] providing utilities for filtering and transforming nullable elements safely.
@@ -543,17 +542,10 @@ extension ListX<T> on List<T> {
   ) => [for (final element in this) test(element) ? replace(element) : element];
 
   /// A shuffled copy, leaving this list untouched.
-  // List<T> shuffled([math.Random? random]) =>
-  //     toList()..shuffle(random ?? _sharedRandom);
+  List<T> get shuffled => toList()..shuffle(_sharedRandom);
 
   /// A copy with duplicates removed, preserving first-seen order.
-  // List<T> distinct() {
-  //   final seen = <T>{};
-  //   return [
-  //     for (final element in this)
-  //       if (seen.add(element)) element,
-  //   ];
-  // }
+  List<T> get distinct => toSet().toList();
 
   /// The last [n] elements, or all of them when the list is shorter.
   List<T> takeLast(int n) {
@@ -572,44 +564,6 @@ extension ListX<T> on List<T> {
       throw RangeError.index(index, this, name);
     }
   }
-
-  T get random => this[DateTime.now().millisecondsSinceEpoch % length];
-
-  List<T> get shuffled => [...this]..shuffle();
-  List<T> get reversedList => reversed.toList();
-
-  // Chunking
-  List<List<T>> chunks(int size) => [
-    for (var i = 0; i < length; i += size)
-      sublist(i, (i + size).clamp(0, length)),
-  ];
-
-  // Grouping
-  Map<K, List<T>> groupBy<K>(K Function(T) keyOf) => fold(
-    {},
-    (map, item) => map..putIfAbsent(keyOf(item), () => []).add(item),
-  );
-
-  // Safe operations
-  T? safeGet(int index) => (index >= 0 && index < length) ? this[index] : null;
-
-  // Deduplication
-  List<T> get distinct => LinkedHashSet<T>.from(this).toList();
-  List<T> distinctBy<K>(K Function(T) keyOf) {
-    final seen = <K>{};
-    return where((item) => seen.add(keyOf(item))).toList();
-  }
-
-  // Insert separator between adjacent elements
-  List<T> intersperse(T separator) =>
-      isEmpty
-          ? this
-          : [
-            for (var i = 0; i < length; i++) ...[
-              this[i],
-              if (i < length - 1) separator,
-            ],
-          ];
 }
 
 /// Safe defaults for nullable [List] references.
@@ -630,14 +584,4 @@ void _checkNonNegative(int value, String name) {
   if (value < 0) {
     throw ArgumentError.value(value, name, 'must not be negative');
   }
-}
-
-extension VectorOps on List<double> {
-  List<double> operator +(List<double> other) => [
-    for (var i = 0; i < length; i++) this[i] + other[i],
-  ];
-
-  List<double> operator *(double scalar) => map((v) => v * scalar).toList();
-
-  double get magnitude => math.sqrt(fold(0.0, (sum, v) => sum + v * v));
 }
