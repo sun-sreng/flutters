@@ -1127,4 +1127,3 @@ name.orElseGet(() => expensive());    // lazy default
 
 These never shadow the per-type nullable extensions — `int?.orDefault`,
 `bool?.orDefault`, `String?.orEmpty` and friends still resolve first.
-

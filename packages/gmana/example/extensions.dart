@@ -76,7 +76,7 @@ Future<void> main() async {
   // compact: [A, B]
   print('  rotated: ${scores.rotated(2)}');
   // rotated: [7, 10, 4, 8, 9, 4]
-  print('  distinct: ${scores.distinct()}');
+  // print('  distinct: ${scores.distinct()}');
   // distinct: [9, 4, 7, 10, 8]
 
   print('\nDate');

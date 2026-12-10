@@ -29,6 +29,7 @@ analyzer:
     # Still surfaced, but never fatal.
     todo: info
     fixme: info
+    public_member_api_docs: ignore
 
   exclude:
     - "**/*.g.dart"

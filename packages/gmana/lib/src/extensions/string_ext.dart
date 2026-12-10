@@ -520,6 +520,24 @@ extension StringX on String {
     if (longest == 0) return 1;
     return (longest - levenshteinDistance(other)) / longest;
   }
+
+  bool get isEmail => contains('@') && contains('.');
+  bool get isBlank => trim().isEmpty;
+  bool get isNotBlank => trim().isNotEmpty;
+  bool get isNumeric => double.tryParse(this) != null;
+
+  String get capitalized =>
+      isEmpty ? this : this[0].toUpperCase() + substring(1);
+
+  String get titleCase => split(' ').map((w) => w.capitalized).join(' ');
+
+  String? get nullIfBlank => isBlank ? null : this;
+
+  int get wordCount => words.length;
+
+  // Parse wrappers that return null instead of throwing
+  int? get tryParseInt => int.tryParse(this);
+  double? get tryParseDouble => double.tryParse(this);
 }
 
 void _checkTruncationLength(int maxLength, String ellipsis) {

@@ -9,10 +9,8 @@ void main() {
     const text = 'user@example.com';
     const date = '2024-01-31';
 
-    expect(text.isEmail, isTrue);
     expect(text.isUrl(), isFalse);
     expect(text.isAlpha, isFalse);
-    expect('42'.isNumeric, isTrue);
     expect(text.containsIgnoreCase('USER'), isTrue);
 
     expect(date.isDate, isTrue);

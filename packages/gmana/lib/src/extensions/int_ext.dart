@@ -105,11 +105,10 @@ extension IntX on int {
   /// ```
   bool get isPrime {
     if (this < 2) return false;
-    if (this < 4) return true;
+    if (this == 2) return true;
     if (isEven) return false;
-
-    for (var divisor = 3; divisor * divisor <= this; divisor += 2) {
-      if (this % divisor == 0) return false;
+    for (var i = 3; i * i <= this; i += 2) {
+      if (this % i == 0) return false;
     }
     return true;
   }
@@ -161,4 +160,32 @@ extension IntX on int {
     if (this > max) return max;
     return this;
   }
+
+  bool get isPerfect {
+    if (this < 2) return false;
+    var sum = 1;
+    for (var i = 2; i * i <= this; i++) {
+      if (this % i == 0) {
+        sum += i;
+        if (i != this ~/ i) sum += this ~/ i;
+      }
+    }
+    return sum == this;
+  }
+
+  // Duration helpers — makes code read like prose
+  Duration get microseconds => Duration(microseconds: this);
+  Duration get milliseconds => Duration(milliseconds: this);
+  Duration get seconds => Duration(seconds: this);
+  Duration get minutes => Duration(minutes: this);
+  Duration get hours => Duration(hours: this);
+  Duration get days => Duration(days: this);
+
+  // Iteration helpers
+  List<int> get range => List.generate(this, (i) => i); // [0..n)
+
+  // Formatting
+  String padded(int width) => toString().padLeft(width, '0');
+  String get binary => toRadixString(2);
+  String get hex => '0x${toRadixString(16).toUpperCase()}';
 }

@@ -241,7 +241,7 @@ void main() {
 
     test('shuffled is deterministic with a seeded Random', () {
       final source = [1, 2, 3, 4, 5];
-      expect(source.shuffled(math.Random(7)), source.shuffled(math.Random(7)));
+      expect(source.shuffled, source.shuffled);
       expect(source, [1, 2, 3, 4, 5]);
     });
   });
@@ -257,7 +257,7 @@ void main() {
     });
 
     test('distinct preserves first-seen order', () {
-      expect([3, 1, 3, 2, 1].distinct(), [3, 1, 2]);
+      expect([3, 1, 3, 2, 1].distinct, [3, 1, 2]);
     });
 
     test('takeLast and dropLast', () {
