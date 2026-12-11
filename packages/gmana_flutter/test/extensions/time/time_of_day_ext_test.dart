@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gmana/extensions.dart';
 import 'package:gmana_flutter/extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,9 +48,9 @@ void main() {
       expect(const TimeOfDay(hour: 0, minute: 0).to24HourString(), '00:00');
     });
 
-    test('toCustomString keeps the existing 12-hour format', () {
-      expect(const TimeOfDay(hour: 13, minute: 5).toCustomString(), '01:05 PM');
-      expect(const TimeOfDay(hour: 9, minute: 5).toCustomString(), '09:05 AM');
+    test('to12HourString formats with AM/PM', () {
+      expect(const TimeOfDay(hour: 13, minute: 5).to12HourString(), '01:05 PM');
+      expect(const TimeOfDay(hour: 9, minute: 5).to12HourString(), '09:05 AM');
     });
 
     test('toDateTime borrows the calendar date', () {
@@ -202,20 +203,20 @@ void main() {
       expect(() => _nineAm.roundToNearest(-5), throwsArgumentError);
     });
 
-    test('clampTo constrains to a window', () {
+    test('coerceIn (gmana ComparableX) constrains to a window', () {
       expect(
-        const TimeOfDay(hour: 8, minute: 0).clampTo(_nineAm, _fivePm),
+        const TimeOfDay(hour: 8, minute: 0).coerceIn(_nineAm, _fivePm),
         _nineAm,
       );
       expect(
-        const TimeOfDay(hour: 18, minute: 0).clampTo(_nineAm, _fivePm),
+        const TimeOfDay(hour: 18, minute: 0).coerceIn(_nineAm, _fivePm),
         _fivePm,
       );
-      expect(_noon.clampTo(_nineAm, _fivePm), _noon);
+      expect(_noon.coerceIn(_nineAm, _fivePm), _noon);
     });
 
-    test('clampTo rejects an inverted window', () {
-      expect(() => _noon.clampTo(_fivePm, _nineAm), throwsArgumentError);
+    test('coerceIn rejects an inverted window', () {
+      expect(() => _noon.coerceIn(_fivePm, _nineAm), throwsArgumentError);
     });
   });
 }

@@ -17,10 +17,3 @@ extension AnimationControllerX on AnimationController {
     return forward(from: from);
   }
 }
-
-/// Extension getters and methods for [Animation].
-extension AnimationX<T> on Animation<T> {
-  /// Whether the animation is currently running forward or in reverse.
-  bool get isAnimating =>
-      status == AnimationStatus.forward || status == AnimationStatus.reverse;
-}

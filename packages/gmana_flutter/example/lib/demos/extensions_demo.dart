@@ -30,7 +30,7 @@ class ExtensionsDemoPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Flutter extensions')),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final columns = constraints.resolve(
+          final columns = constraints.responsive(
             mobile: 1,
             tablet: 2,
             desktop: 3,
@@ -57,7 +57,7 @@ class ExtensionsDemoPage extends StatelessWidget {
                   InfoChip(
                     icon: Icons.schedule,
                     label:
-                        const TimeOfDay(hour: 13, minute: 5).toCustomString(),
+                        const TimeOfDay(hour: 13, minute: 5).to12HourString(),
                   ),
                   InfoChip(
                     icon: themeMode.toIcon(),

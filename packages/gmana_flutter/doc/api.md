@@ -64,7 +64,7 @@ final lighter = color.lighten(0.12);
 
 | API                                                                        | Use it for                                                |
 | -------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `String.toColor()`                                                         | Parse `#RGB`, `#RRGGBB`, or `AARRGGBB`-style hex strings. |
+| `String.toColor()`, `toColorOrNull()`                                      | Parse `#RGB`, `#RRGGBB`, or `AARRGGBB`-style hex strings. |
 | `String.toColorWithOpacity(opacity)`                                       | Parse hex and apply opacity.                              |
 | `ColorX.complementary`, `splitComplementary`, `triadic`, `analogous()`   | Generate color harmonies.                                 |
 | `contrastText`, `contrastRatio(other)`                                     | Choose readable foregrounds and measure contrast.         |
@@ -75,14 +75,13 @@ final lighter = color.lighten(0.12);
 | `toHexRGB()`, `toHexARGB()`                                                | Serialize colors.                                         |
 | `toMaterialColor()`                                                        | Build a Material swatch.                                  |
 | `withAlphaOpacity(opacity)`                                                | Apply opacity through alpha.                              |
-| `ColorMath.*`                                                           | Static versions of the same color operations.             |
 
 ## Responsive Layout
 
 ```dart
 LayoutBuilder(
   builder: (context, constraints) {
-    final columns = constraints.resolve(mobile: 1, tablet: 2, desktop: 4);
+    final columns = constraints.responsive(mobile: 1, tablet: 2, desktop: 4);
     return Text('Columns: $columns');
   },
 );
@@ -102,8 +101,7 @@ final padding = context.responsive(
 | `Breakpoint.when(...)`, `maybeWhen(...)`                                          | Branch by breakpoint.                   |
 | `Breakpoints.mobile`, `tablet`, `desktop`, `widescreen`                           | Width thresholds.                       |
 | `BoxConstraints.breakpoint`                                                       | Resolve constraints to a breakpoint.    |
-| `BoxConstraints.resolve(...)`                                                     | Choose values by breakpoint.            |
-| `BoxConstraints.deflate(insets)`                                                  | Subtract padding from constraints.      |
+| `BoxConstraints.responsive(...)`, `Breakpoint.resolve(...)`                       | Choose values by breakpoint.            |
 | `tightenMaxSize(size)`                                                            | Clamp max constraints to a size.        |
 | `largestSize`, `smallestSize`, `isTight`, `isUnboundedWidth`, `isUnboundedHeight` | Constraint inspection.                  |
 | `BuildContext.breakpoint`, `responsive(...)`                                      | Resolve values from `MediaQuery` width. |
@@ -140,12 +138,9 @@ final label = ThemeMode.light.toLabel();
 
 | API                                                       | Use it for                                           |
 | --------------------------------------------------------- | ---------------------------------------------------- |
-| `ThemeModes.fromKey(key)`                           | Convert `system`, `light`, or `dark` to `ThemeMode`. |
-| `getKey(mode)`                                            | Convert `ThemeMode` to storage key.                  |
-| `getLabel(mode)`, `getLabelFromKey(key)`                  | Display labels.                                      |
-| `getIcon(mode)`, `getIconFromKey(key)`                    | Display icons.                                       |
-| `getThemeKeys()`                                          | List valid storage keys.                             |
-| `ThemeMode.toIcon()`, `toLabel()`                         | Extension shortcuts.                                 |
+| `String.toThemeMode()`, `isThemeKey`, `nextThemeKey()`   | Convert `system`, `light`, or `dark` to `ThemeMode`. |
+| `ThemeMode.toKey()`, `next()`, `resolveBrightness(b)`     | Storage key, cycling, and concrete brightness.       |
+| `ThemeMode.toIcon()`, `toLabel()`                         | Display icon and label.                              |
 | `String.toThemeMode()`, `toThemeIcon()`, `toThemeLabel()` | Extension shortcuts from stored keys.                |
 
 ## Forms

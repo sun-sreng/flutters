@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gmana/extensions.dart';
 import 'package:gmana_flutter/extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,21 +134,21 @@ void main() {
     test('orDefault substitutes an empty style', () {
       const TextStyle? missing = null;
 
-      expect(missing.orDefault, const TextStyle());
-      expect(missing.orDefault.semiBold.fontWeight, FontWeight.w600);
+      expect(missing.orEmpty, const TextStyle());
+      expect(missing.orEmpty.semiBold.fontWeight, FontWeight.w600);
     });
 
     test('orDefault passes a real style through', () {
       const style = TextStyle(fontSize: 12);
-      expect(style.orDefault, style);
+      expect(style.orEmpty, style);
     });
 
     test('map only runs for a non-null style', () {
       const TextStyle? missing = null;
       final present = maybeStyle(const TextStyle(fontSize: 10));
 
-      expect(missing.map((s) => s.bold), isNull);
-      expect(present.map((s) => s.bold)?.fontWeight, FontWeight.bold);
+      expect(missing.letOrNull((s) => s.bold), isNull);
+      expect(present.letOrNull((s) => s.bold)?.fontWeight, FontWeight.bold);
     });
   });
 

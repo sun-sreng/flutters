@@ -4,17 +4,11 @@ import 'package:material_ui/material_ui.dart';
 /// slots, which are all nullable.
 ///
 /// ```dart
-/// context.textTheme.titleMedium.orDefault.semiBold
+/// context.textTheme.titleMedium.orEmpty.semiBold
 /// ```
 extension TextStyleNullableX on TextStyle? {
   /// This style, or an empty [TextStyle] when null.
-  TextStyle get orDefault => this ?? const TextStyle();
-
-  /// Applies [transform] only when this style is non-null.
-  TextStyle? map(TextStyle Function(TextStyle style) transform) {
-    final style = this;
-    return style == null ? null : transform(style);
-  }
+  TextStyle get orEmpty => this ?? const TextStyle();
 }
 
 /// Extension methods for fluent [TextStyle] styling.

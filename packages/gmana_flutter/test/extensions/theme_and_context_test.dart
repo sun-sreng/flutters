@@ -35,59 +35,57 @@ void main() {
     });
   });
 
-  group('ThemeModes', () {
+  group('ThemeModeX and StringThemeModeX', () {
     test('key round-trip', () {
-      expect(ThemeModes.fromKey('light'), ThemeMode.light);
-      expect(ThemeModes.getKey(ThemeMode.dark), 'dark');
-      expect(ThemeModes.fromKey('nonsense'), ThemeMode.system);
+      expect('light'.toThemeMode(), ThemeMode.light);
+      expect(ThemeMode.dark.toKey(), 'dark');
+      expect('nonsense'.toThemeMode(), ThemeMode.system);
     });
 
     test('labels and icons', () {
-      expect(ThemeModes.getLabel(ThemeMode.dark), 'Dark Mode');
-      expect(ThemeModes.getLabelFromKey('light'), 'Light Mode');
-      expect(ThemeModes.getIcon(ThemeMode.dark), Icons.dark_mode);
-      expect(ThemeModes.getIconFromKey('light'), Icons.light_mode);
+      expect(ThemeMode.dark.toLabel(), 'Dark Mode');
+      expect('light'.toThemeLabel(), 'Light Mode');
+      expect(ThemeMode.dark.toIcon(), Icons.dark_mode);
+      expect('light'.toThemeIcon(), Icons.light_mode);
     });
 
-    test('all and getThemeKeys agree on order', () {
-      expect(ThemeModes.all, [
+    test('values and keys agree on order', () {
+      expect(ThemeMode.values, [
         ThemeMode.system,
         ThemeMode.light,
         ThemeMode.dark,
       ]);
-      expect(ThemeModes.getThemeKeys(), ['system', 'light', 'dark']);
+      expect(ThemeMode.values.map((mode) => mode.toKey()).toList(), [
+        'system',
+        'light',
+        'dark',
+      ]);
     });
 
     test('next cycles through every mode and wraps', () {
-      expect(ThemeModes.next(ThemeMode.system), ThemeMode.light);
-      expect(ThemeModes.next(ThemeMode.light), ThemeMode.dark);
-      expect(ThemeModes.next(ThemeMode.dark), ThemeMode.system);
+      expect(ThemeMode.system.next(), ThemeMode.light);
+      expect(ThemeMode.light.next(), ThemeMode.dark);
+      expect(ThemeMode.dark.next(), ThemeMode.system);
     });
 
-    test('nextKey mirrors next', () {
-      expect(ThemeModes.nextKey('system'), 'light');
-      expect(ThemeModes.nextKey('dark'), 'system');
+    test('nextThemeKey mirrors next', () {
+      expect('system'.nextThemeKey(), 'light');
+      expect('dark'.nextThemeKey(), 'system');
     });
 
-    test('isKnownKey separates real keys from fallbacks', () {
-      expect(ThemeModes.isKnownKey('dark'), isTrue);
-      expect(ThemeModes.isKnownKey('Dark'), isFalse);
-      expect(ThemeModes.isKnownKey('nonsense'), isFalse);
+    test('isThemeKey separates real keys from fallbacks', () {
+      expect('dark'.isThemeKey, isTrue);
+      expect('Dark'.isThemeKey, isFalse);
+      expect('nonsense'.isThemeKey, isFalse);
     });
 
     test('resolveBrightness only consults the platform for system', () {
       expect(
-        ThemeModes.resolveBrightness(
-          ThemeMode.light,
-          platformBrightness: Brightness.dark,
-        ),
+        ThemeMode.light.resolveBrightness(Brightness.dark),
         Brightness.light,
       );
       expect(
-        ThemeModes.resolveBrightness(
-          ThemeMode.system,
-          platformBrightness: Brightness.dark,
-        ),
+        ThemeMode.system.resolveBrightness(Brightness.dark),
         Brightness.dark,
       );
     });

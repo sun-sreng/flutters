@@ -1,13 +1,13 @@
 // Design-system color tokens — file-level dartdoc above describes the palette.
 // ignore_for_file: public_member_api_docs
 
-import '../../extensions.dart' show ColorMath, ColorX;
+import '../../extensions.dart' show ColorX, StringColorX;
 import 'package:material_ui/material_ui.dart';
 
 /// Brand color palette and theme factory.
 ///
 /// Utility methods (hex parsing, opacity) are intentionally omitted here —
-/// use [ColorMath] and [ColorX] instead.
+/// use [ColorX] and [StringColorX] instead.
 abstract final class GColors {
   // ── Brand ──────────────────────────────────────────────────────────────
 

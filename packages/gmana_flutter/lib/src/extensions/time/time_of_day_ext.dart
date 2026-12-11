@@ -11,9 +11,10 @@ extension DateTimeTimeOfDayX on DateTime {
 
 /// Arithmetic, comparison, and formatting for [TimeOfDay].
 ///
-/// `TimeOfDay` is a bare hour/minute pair — it has no `compareTo`, no
-/// arithmetic, and no way to express a span. These fill that in, treating the
-/// value as an offset within a single 24-hour day.
+/// Flutter's `TimeOfDay` already orders itself (`compareTo`, `isBefore`,
+/// `isAfter`, `isAtSameTimeAs`), and gmana's `ComparableX` adds `coerceIn`.
+/// These add arithmetic and spans, treating the value as an offset within a
+/// single 24-hour day.
 extension TimeOfDayX on TimeOfDay {
   /// Hours since midnight as a fraction, e.g. `13:30` is `13.5`.
   double get asFractionalHours => inMinutes / Duration.minutesPerHour;
@@ -41,23 +42,6 @@ extension TimeOfDayX on TimeOfDay {
   /// Adds [minutes], wrapping past midnight.
   TimeOfDay addMinutes(int minutes) => fromMinutes(inMinutes + minutes);
 
-  /// Constrains this time to `[min, max]`, comparing within the same day.
-  TimeOfDay clampTo(TimeOfDay min, TimeOfDay max) {
-    if (min.inMinutes > max.inMinutes) {
-      throw ArgumentError.value(
-        max,
-        'max',
-        'must not be earlier in the day than min',
-      );
-    }
-    if (isBefore(min)) return min;
-    if (isAfter(max)) return max;
-    return this;
-  }
-
-  /// Orders two times within the same day. Suitable for `List.sort`.
-  int compareTo(TimeOfDay other) => inMinutes.compareTo(other.inMinutes);
-
   /// Signed distance from [other] to this time, within one day.
   ///
   /// Positive when this time is later. It does not wrap — use
@@ -77,15 +61,6 @@ extension TimeOfDayX on TimeOfDay {
       minutes: delta >= 0 ? delta : delta + Duration.minutesPerDay,
     );
   }
-
-  /// Whether this time is later in the day than [other].
-  bool isAfter(TimeOfDay other) => inMinutes > other.inMinutes;
-
-  /// Whether both times land on the same hour and minute.
-  bool isAtSameTimeAs(TimeOfDay other) => inMinutes == other.inMinutes;
-
-  /// Whether this time is earlier in the day than [other].
-  bool isBefore(TimeOfDay other) => inMinutes < other.inMinutes;
 
   /// Whether this time falls within `[start, end]` inclusive.
   ///
@@ -129,7 +104,8 @@ extension TimeOfDayX on TimeOfDay {
   String to24HourString() =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  String toCustomString() {
+  /// `'02:05 PM'` — zero-padded 12-hour form with an English AM/PM suffix.
+  String to12HourString() {
     final periodText = period == DayPeriod.am ? 'AM' : 'PM';
     final hourText = hourOfPeriod.toString().padLeft(2, '0');
     final minuteText = minute.toString().padLeft(2, '0');

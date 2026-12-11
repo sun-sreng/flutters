@@ -32,7 +32,7 @@ import 'package:gmana_flutter/extensions.dart';
 
 ## Color
 
-Extensions on `Color` (`ColorX`) and `String` (`StringColorX`), backed by `ColorMath`.
+Extensions on `Color` (`ColorX`) and `String` (`StringColorX`).
 
 ### Parsing
 
@@ -46,7 +46,7 @@ final shorthand = '#F50'.toColor();            // expands to #FF5500
 final faded = '#FF5500'.toColorWithOpacity(0.5);
 
 // Nullable parse (returns null on invalid input)
-final maybeColor = ColorMath.tryParseHex('not-a-color'); // null
+final maybeColor = 'not-a-color'.toColorOrNull(); // null
 ```
 
 ### Hex output
@@ -198,7 +198,7 @@ constraints.isTight;             // both axes tightly constrained
 constraints.isUnboundedWidth;    // maxWidth == double.infinity
 constraints.isUnboundedHeight;
 
-// Shrink max dimensions by insets (clamps to minWidth / minHeight)
+// Shrink by insets: Flutter's own BoxConstraints.deflate
 constraints.deflate(const EdgeInsets.all(16));
 
 // Clamp max dimensions to a specific size
@@ -495,8 +495,8 @@ Because every `TextTheme` slot is nullable, `TextStyleNullableX` keeps the
 chain going without a `?.` at every step:
 
 ```dart
-context.textTheme.titleMedium.orDefault.semiBold.withHeight(1.2);
-context.textTheme.bodySmall.map((s) => s.bold); // null stays null
+context.textTheme.titleMedium.orEmpty.semiBold.withHeight(1.2);
+context.textTheme.bodySmall.letOrNull((s) => s.bold); // null stays null (gmana)
 ```
 
 ---
@@ -521,7 +521,7 @@ final border = context.byBrightness(light: Colors.grey, dark: Colors.white30);
 
 ## Theme mode
 
-Extensions on `ThemeMode` (`ThemeModeX`) and `String` (`StringThemeModeX`), backed by `ThemeModes`.
+Extensions on `ThemeMode` (`ThemeModeX`) and `String` (`StringThemeModeX`).
 
 ```dart
 // ThemeMode → display values
@@ -538,8 +538,8 @@ ThemeMode.system.toKey();   // 'system'
 'system'.toThemeLabel();    // 'System Mode'
 
 // All available keys — useful for building a picker
-ThemeModes.getThemeKeys(); // ['system', 'light', 'dark']
-ThemeModes.all;            // [system, light, dark]
+ThemeMode.values.map((mode) => mode.toKey()); // ('system', 'light', 'dark')
+ThemeMode.values;                              // [system, light, dark]
 ```
 
 Cycling and predicates. `ThemeMode` has three values, so a single "toggle
@@ -606,15 +606,15 @@ final icon = IconDataCodec.tryParse(row['icon'] as String? ?? '') ?? Icons.label
 
 Extension on `TimeOfDay` (`TimeOfDayX`).
 
-`TimeOfDay` is a bare hour/minute pair with no `compareTo`, no arithmetic, and
-no way to express a span. These fill that in, treating the value as an offset
-within a single 24-hour day.
+Flutter's `TimeOfDay` already orders itself (`compareTo`, `isBefore`,
+`isAfter`, `isAtSameTimeAs`). These add arithmetic and spans, treating the
+value as an offset within a single 24-hour day.
 
 ### Formatting
 
 ```dart
-TimeOfDay.now().toCustomString();                     // '02:30 PM'
-const TimeOfDay(hour: 9, minute: 5).toCustomString(); // '09:05 AM'
+TimeOfDay.now().to12HourString();                     // '02:30 PM'
+const TimeOfDay(hour: 9, minute: 5).to12HourString(); // '09:05 AM'
 const TimeOfDay(hour: 9, minute: 5).to24HourString(); // '09:05'
 ```
 
@@ -635,7 +635,7 @@ DateTime.now().timeOfDay;
 ### Comparison
 
 ```dart
-opening.compareTo(closing);          // works with List.sort
+opening.compareTo(closing);          // Flutter: works with List.sort
 opening.isBefore(closing);
 opening.isAtSameTimeAs(other);
 
@@ -666,7 +666,7 @@ const TimeOfDay(hour: 23, minute: 0)
 
 ```dart
 const TimeOfDay(hour: 9, minute: 22).roundToNearest(15); // 09:15
-slot.clampTo(businessOpen, businessClose);
+slot.coerceIn(businessOpen, businessClose); // gmana ComparableX
 ```
 
 ---

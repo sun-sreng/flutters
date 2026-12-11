@@ -100,7 +100,7 @@ class HomePage extends StatelessWidget {
 | Forms      | `GEmailField`, `GPasswordField`, `GNumberField`, `GTextFormField`, `GConfirmPasswordField`, `GFormSubmitButton` |
 | Loading    | `GCircularSpinner`, `GLinearSpinner`, `GDotSpinner`, `GWaveSpinner`, `GWaveDotSpinner`                     |
 | Tokens     | `GColors`, `GFontWeight`, `GSpacing`, `GRadius`, `GMotion`, `GTone`                                        |
-| Theme      | `ThemeModeX`, `ThemeModes`                                                                         |
+| Theme      | `ThemeModeX`, `StringThemeModeX`                                                                   |
 | Extensions | `ColorX`, `StringColorX`, `BoxConstraintsX`, `BuildContextResponsiveX`, `BuildContextX`                   |
 | Utilities  | `IconDataCodec`, `IconDataX`, `formatLocale`, `parseLocale`, `registerErrorHandlers`                  |
 
@@ -138,10 +138,10 @@ ThemeMode.dark.toKey();    // 'dark'
 ThemeMode.dark.toLabel();  // 'Dark Mode'
 ThemeMode.dark.toIcon();   // Icons.dark_mode
 
-// ThemeModes — all methods are static
-ThemeModes.fromKey('light');                                        // ThemeMode.light
-ThemeModes.getThemeKeys();                                          // ['system', 'light', 'dark']
-ThemeModes.getThemeKeys().map(ThemeModes.getLabelFromKey).toList(); // ['System Mode', 'Light Mode', 'Dark Mode']
+// Storage keys
+'light'.toThemeMode();                                  // ThemeMode.light
+ThemeMode.values.map((mode) => mode.toKey()).toList();  // ['system', 'light', 'dark']
+ThemeMode.values.map((mode) => mode.toLabel()).toList(); // ['System Mode', 'Light Mode', 'Dark Mode']
 ```
 
 ## Forms
@@ -449,7 +449,7 @@ Parse colors from strings:
 ```dart
 final fromFullHex = '#F57224'.toColor();
 final fromShortHex = '#F50'.toColor();
-final optionalColor = ColorMath.tryParseHex('#80F57224');
+final optionalColor = '#80F57224'.toColorOrNull();
 ```
 
 Check contrast:

@@ -1,4 +1,4 @@
-// Thin static utility around dart:ui Color.
+// Color math behind ColorX and StringColorX. Not exported: use those extensions.
 // ignore_for_file: public_member_api_docs
 
 import 'package:material_ui/material_ui.dart';

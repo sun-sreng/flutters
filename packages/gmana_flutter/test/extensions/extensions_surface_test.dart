@@ -10,7 +10,7 @@ void main() {
       expect(color.toARGB32(), const Color(0xFFFF5500).toARGB32());
       expect(color.toHexRGB(), '#FF5500');
       expect(color.toHexARGB(), '#FFFF5500');
-      expect(ColorMath.tryParseHex('#80FF5500')?.toARGB32(), 0x80FF5500);
+      expect('#80FF5500'.toColorOrNull()?.toARGB32(), 0x80FF5500);
     });
 
     test('validate color amounts', () {
@@ -31,7 +31,7 @@ void main() {
       expect(tablet.breakpoint, Breakpoint.tablet);
       expect(desktop.breakpoint, Breakpoint.desktop);
       expect(widescreen.breakpoint, Breakpoint.widescreen);
-      expect(desktop.resolve(mobile: 1, tablet: 2, desktop: 3), 3);
+      expect(desktop.responsive(mobile: 1, tablet: 2, desktop: 3), 3);
     });
 
     testWidgets('resolve breakpoints from context', (tester) async {
@@ -61,8 +61,8 @@ void main() {
 
   group('theme mode extensions', () {
     test('convert between storage keys and theme modes', () {
-      expect(ThemeModes.fromKey('dark'), ThemeMode.dark);
-      expect(ThemeModes.getKey(ThemeMode.light), 'light');
+      expect('dark'.toThemeMode(), ThemeMode.dark);
+      expect(ThemeMode.light.toKey(), 'light');
       expect('system'.toThemeMode(), ThemeMode.system);
       expect(ThemeMode.dark.toLabel(), 'Dark Mode');
     });
@@ -80,7 +80,7 @@ void main() {
 
   group('time extensions', () {
     test('format time of day', () {
-      expect(const TimeOfDay(hour: 13, minute: 5).toCustomString(), '01:05 PM');
+      expect(const TimeOfDay(hour: 13, minute: 5).to12HourString(), '01:05 PM');
     });
   });
 

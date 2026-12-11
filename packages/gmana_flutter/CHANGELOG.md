@@ -1,3 +1,53 @@
+## Unreleased
+
+**Breaking.** The extensions were reorganised like `gmana`'s: one name per
+concept, and nothing Flutter already provides. `package:gmana_flutter/extensions.dart`
+still exports every extension; only imports of `src/extensions/` paths change.
+
+- Sources moved into `src/extensions/{context,controller,painting,theme,time,widget}/`.
+- `ColorMath` and `ThemeModes` are no longer exported: every operation they
+  offered is on `ColorX`, `StringColorX`, `ThemeModeX`, or `StringThemeModeX`.
+- `Breakpoint` owns the breakpoint logic (`Breakpoint.fromWidth`,
+  `Breakpoint.resolve`); `BoxConstraintsX` and `BuildContextResponsiveX`
+  delegate to it, so the same check gives the same answer on every receiver.
+
+### Added
+
+- `String.toColorOrNull()`.
+- `Breakpoint.fromWidth(width)` and `Breakpoint.resolve(...)`.
+
+### Changed
+
+- `BoxConstraints.isDesktop` and `Breakpoint.isDesktop` / `BuildContext.isDesktop`
+  disagreed for widescreen widths. All three are now exclusive: `isDesktop` is
+  desktop only; use `isAtLeastDesktop` for desktop and wider.
+
+### Migration
+
+| Old | New |
+| --- | --- |
+| `ColorMath.tryParseHex(s)` | `s.toColorOrNull()` |
+| `ColorMath.mix(a, b)`, `darken(c)`, … | `a.mix(b)`, `c.darken()`, … (`ColorX`) |
+| `ThemeModes.fromKey(k)` | `k.toThemeMode()` |
+| `ThemeModes.getKey(m)`, `getLabel(m)`, `getIcon(m)` | `m.toKey()`, `m.toLabel()`, `m.toIcon()` |
+| `ThemeModes.getLabelFromKey(k)`, `getIconFromKey(k)` | `k.toThemeLabel()`, `k.toThemeIcon()` |
+| `ThemeModes.next(m)`, `nextKey(k)` | `m.next()`, `k.nextThemeKey()` |
+| `ThemeModes.isKnownKey(k)` | `k.isThemeKey` |
+| `ThemeModes.all`, `getThemeKeys()` | `ThemeMode.values`, `ThemeMode.values.map((m) => m.toKey())` |
+| `ThemeModes.resolveBrightness(m, platformBrightness: b)` | `m.resolveBrightness(b)` |
+| `constraints.resolve(...)` | `constraints.responsive(...)` (same name as `context.responsive`) |
+| `constraints.deflate(EdgeInsets)` (extension) | Flutter's `BoxConstraints.deflate` (it always won) |
+| `AnimationX.isAnimating` | Flutter's `Animation.isAnimating` |
+| `TimeOfDayX.compareTo`, `isBefore`, `isAfter`, `isAtSameTimeAs` | Flutter's `TimeOfDay` members of the same name |
+| `time.clampTo(min, max)` | `time.coerceIn(min, max)` (gmana `ComparableX`) |
+| `time.toCustomString()` | `time.to12HourString()` |
+| `style.orDefault` (`TextStyle?`) | `style.orEmpty` |
+| `style.map(f)` (`TextStyle?`) | `style.letOrNull(f)` (gmana `ObjectNullableX`) |
+
+`coerceIn` and `letOrNull` come from `package:gmana`, which
+`package:gmana_flutter/gmana_flutter.dart` re-exports. Code that imports only
+`package:gmana_flutter/extensions.dart` also needs `package:gmana/extensions.dart`.
+
 ## 0.0.12 - 2026-11-15
 
 `gmana_flutter` now contains the code of `gmana_flutter_extensions`,

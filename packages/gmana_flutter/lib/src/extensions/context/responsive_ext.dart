@@ -4,11 +4,33 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Layout size class, from the narrowest to the widest.
+///
+/// Read it from `context.breakpoint` (screen width) or
+/// `constraints.breakpoint` (the space a widget was given).
 enum Breakpoint {
   mobile,
   tablet,
   desktop,
   widescreen;
+
+  /// The breakpoint for a layout [width], using the [Breakpoints] thresholds.
+  static Breakpoint fromWidth(double width) => switch (width) {
+    < Breakpoints.tablet => Breakpoint.mobile,
+    < Breakpoints.desktop => Breakpoint.tablet,
+    < Breakpoints.widescreen => Breakpoint.desktop,
+    _ => Breakpoint.widescreen,
+  };
+
+  /// Picks the value for this breakpoint, falling back from wider tiers to
+  /// narrower ones and finally to [mobile].
+  T resolve<T>({required T mobile, T? tablet, T? desktop, T? widescreen}) =>
+      switch (this) {
+        Breakpoint.widescreen => widescreen ?? desktop ?? tablet ?? mobile,
+        Breakpoint.desktop => desktop ?? tablet ?? mobile,
+        Breakpoint.tablet => tablet ?? mobile,
+        Breakpoint.mobile => mobile,
+      };
 
   /// True for desktop and above.
   bool get isAtLeastDesktop => index >= Breakpoint.desktop.index;
@@ -16,8 +38,8 @@ enum Breakpoint {
   /// True for tablet and above.
   bool get isAtLeastTablet => index >= Breakpoint.tablet.index;
 
-  bool get isDesktop =>
-      this == Breakpoint.desktop || this == Breakpoint.widescreen;
+  /// True for desktop only; see [isAtLeastDesktop] for desktop and wider.
+  bool get isDesktop => this == Breakpoint.desktop;
 
   bool get isMobile => this == Breakpoint.mobile;
 
@@ -59,24 +81,18 @@ abstract final class Breakpoints {
 }
 
 extension BoxConstraintsX on BoxConstraints {
-  Breakpoint get breakpoint => switch (maxWidth) {
-    < Breakpoints.tablet => Breakpoint.mobile,
-    < Breakpoints.desktop => Breakpoint.tablet,
-    < Breakpoints.widescreen => Breakpoint.desktop,
-    _ => Breakpoint.widescreen,
-  };
+  /// The breakpoint for [maxWidth].
+  Breakpoint get breakpoint => Breakpoint.fromWidth(maxWidth);
 
-  bool get isAtLeastDesktop => maxWidth >= Breakpoints.desktop;
+  bool get isAtLeastDesktop => breakpoint.isAtLeastDesktop;
 
-  bool get isAtLeastTablet => maxWidth >= Breakpoints.tablet;
+  bool get isAtLeastTablet => breakpoint.isAtLeastTablet;
 
-  bool get isDesktop =>
-      maxWidth >= Breakpoints.desktop && maxWidth < Breakpoints.widescreen;
+  bool get isDesktop => breakpoint.isDesktop;
 
-  bool get isMobile => maxWidth < Breakpoints.tablet;
+  bool get isMobile => breakpoint.isMobile;
 
-  bool get isTablet =>
-      maxWidth >= Breakpoints.tablet && maxWidth < Breakpoints.desktop;
+  bool get isTablet => breakpoint.isTablet;
 
   /// True when both axes are tightly constrained.
   bool get isTight => minWidth == maxWidth && minHeight == maxHeight;
@@ -87,7 +103,7 @@ extension BoxConstraintsX on BoxConstraints {
   /// True when width is unbounded.
   bool get isUnboundedWidth => maxWidth == double.infinity;
 
-  bool get isWidescreen => maxWidth >= Breakpoints.widescreen;
+  bool get isWidescreen => breakpoint.isWidescreen;
 
   /// Returns the largest tight [Size] that fits within these constraints.
   /// May contain [double.infinity] when an axis is unbounded.
@@ -96,21 +112,14 @@ extension BoxConstraintsX on BoxConstraints {
   /// Returns the smallest tight [Size] that satisfies these constraints.
   Size get smallestSize => Size(minWidth, minHeight);
 
-  /// Subtracts [insets] from the max dimensions, clamping to stay within [minWidth]/[minHeight].
-  BoxConstraints deflate(EdgeInsets insets) => copyWith(
-    maxWidth: (maxWidth - insets.horizontal).clamp(minWidth, double.infinity),
-    maxHeight: (maxHeight - insets.vertical).clamp(minHeight, double.infinity),
-  );
-
-  /// Resolves a value per breakpoint, falling back from larger tiers to mobile.
-  T resolve<T>({required T mobile, T? tablet, T? desktop, T? widescreen}) {
-    return switch (breakpoint) {
-      Breakpoint.widescreen => widescreen ?? desktop ?? tablet ?? mobile,
-      Breakpoint.desktop => desktop ?? tablet ?? mobile,
-      Breakpoint.tablet => tablet ?? mobile,
-      Breakpoint.mobile => mobile,
-    };
-  }
+  /// Shorthand for `breakpoint.resolve(...)`.
+  T responsive<T>({required T mobile, T? tablet, T? desktop, T? widescreen}) =>
+      breakpoint.resolve(
+        mobile: mobile,
+        tablet: tablet,
+        desktop: desktop,
+        widescreen: widescreen,
+      );
 
   /// Clamps constraints to [size], respecting existing min/max bounds.
   BoxConstraints tightenMaxSize(Size? size) {
@@ -124,12 +133,9 @@ extension BoxConstraintsX on BoxConstraints {
 }
 
 extension BuildContextResponsiveX on BuildContext {
-  Breakpoint get breakpoint => switch (MediaQuery.sizeOf(this).width) {
-    < Breakpoints.tablet => Breakpoint.mobile,
-    < Breakpoints.desktop => Breakpoint.tablet,
-    < Breakpoints.widescreen => Breakpoint.desktop,
-    _ => Breakpoint.widescreen,
-  };
+  /// The breakpoint for the screen width.
+  Breakpoint get breakpoint =>
+      Breakpoint.fromWidth(MediaQuery.sizeOf(this).width);
 
   bool get isAtLeastDesktop => breakpoint.isAtLeastDesktop;
 
@@ -143,12 +149,12 @@ extension BuildContextResponsiveX on BuildContext {
 
   bool get isWidescreen => breakpoint.isWidescreen;
 
-  /// Shorthand for breakpoint-driven value resolution.
+  /// Shorthand for `breakpoint.resolve(...)`.
   T responsive<T>({required T mobile, T? tablet, T? desktop, T? widescreen}) =>
-      switch (breakpoint) {
-        Breakpoint.widescreen => widescreen ?? desktop ?? tablet ?? mobile,
-        Breakpoint.desktop => desktop ?? tablet ?? mobile,
-        Breakpoint.tablet => tablet ?? mobile,
-        Breakpoint.mobile => mobile,
-      };
+      breakpoint.resolve(
+        mobile: mobile,
+        tablet: tablet,
+        desktop: desktop,
+        widescreen: widescreen,
+      );
 }

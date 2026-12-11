@@ -3,25 +3,25 @@ import 'package:gmana_flutter/extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  group('ColorMath.tryParseHex', () {
+  group('String.toColorOrNull', () {
     test('accepts the three supported lengths', () {
-      expect(ColorMath.tryParseHex('#F50')?.toARGB32(), 0xFFFF5500);
-      expect(ColorMath.tryParseHex('#FF5500')?.toARGB32(), 0xFFFF5500);
-      expect(ColorMath.tryParseHex('#80FF5500')?.toARGB32(), 0x80FF5500);
+      expect('#F50'.toColorOrNull()?.toARGB32(), 0xFFFF5500);
+      expect('#FF5500'.toColorOrNull()?.toARGB32(), 0xFFFF5500);
+      expect('#80FF5500'.toColorOrNull()?.toARGB32(), 0x80FF5500);
     });
 
     test('the hash prefix is optional', () {
-      expect(ColorMath.tryParseHex('FF5500')?.toARGB32(), 0xFFFF5500);
+      expect('FF5500'.toColorOrNull()?.toARGB32(), 0xFFFF5500);
     });
 
     test('returns null for anything else', () {
-      expect(ColorMath.tryParseHex(''), isNull);
-      expect(ColorMath.tryParseHex('#FF55'), isNull);
-      expect(ColorMath.tryParseHex('#GGGGGG'), isNull);
-      expect(ColorMath.tryParseHex('not-a-color'), isNull);
+      expect(''.toColorOrNull(), isNull);
+      expect('#FF55'.toColorOrNull(), isNull);
+      expect('#GGGGGG'.toColorOrNull(), isNull);
+      expect('not-a-color'.toColorOrNull(), isNull);
     });
 
-    test('String.toColor throws where tryParseHex returns null', () {
+    test('String.toColor throws where toColorOrNull returns null', () {
       expect(() => 'not-a-color'.toColor(), throwsFormatException);
       expect('#F50'.toColor().toARGB32(), 0xFFFF5500);
     });
@@ -178,7 +178,7 @@ void main() {
 
     test('mix, tint, and shade interpolate', () {
       expect(
-        ColorMath.mix(_pureRed, const Color(0xFF0000FF)).toARGB32(),
+        _pureRed.mix(const Color(0xFF0000FF)).toARGB32(),
         Color.lerp(_pureRed, const Color(0xFF0000FF), 0.5)!.toARGB32(),
       );
       expect(_pureRed.tint(1).toARGB32(), 0xFFFFFFFF);

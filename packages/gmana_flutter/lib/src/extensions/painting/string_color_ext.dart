@@ -7,9 +7,15 @@ import 'color_math.dart';
 import 'color_ext.dart';
 
 extension StringColorX on String {
+  /// Parses `#RGB`, `#RRGGBB`, or `#AARRGGBB` (hash optional), or returns
+  /// `null` for anything else.
+  Color? toColorOrNull() => ColorMath.tryParseHex(this);
+
   /// Converts a hex string like `#F50`, `#FF5500`, or `CCFF5500` to a [Color].
+  ///
+  /// Throws [FormatException] where [toColorOrNull] returns `null`.
   Color toColor() {
-    final color = ColorMath.tryParseHex(this);
+    final color = toColorOrNull();
     if (color == null) {
       throw FormatException(
         'Expected #RGB, #RRGGBB, or #AARRGGBB color text.',
