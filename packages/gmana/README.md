@@ -58,7 +58,7 @@ import 'package:gmana/value_objects.dart';
 | Value objects                  | `Email`, `Password`, `IdentifierValue`, `NetworkAddressValue`, `DateRangeValue`, `TextValue`, `NumberValue`, `Money` |
 | String extensions              | casing, parsing, blank handling, slugs, duration parsing, truncation        |
 | Number and duration extensions | `5.seconds`, `2.hours`, rounding, normalization, time formatting            |
-| Iterable and list extensions   | `sum`, `average`, `median`, `chunked`, `groupBy`, `flatten`, `whereNotNull` |
+| Iterable and list extensions   | `sum`, `average`, `median`, `chunked`, `groupBy`, `flatten`, `mapNotNull`   |
 | Stream extensions              | `debounce`, `throttle`, `scan`, `pairwise`, `whereNotNull`, `onErrorReturn` |
 | Validation                     | typed validators with sealed `*ValidationIssue` results, and predicate functions |
 
@@ -154,14 +154,14 @@ class WatchCountUseCase implements StreamUseCase<int, NoParams> {
 import 'package:gmana/extensions.dart';
 
 void main() {
-  print('hello world'.toTitleCase); // Hello World
-  print('hello world'.toSentenceCase); // Hello world
-  print('helloWorld'.toSnakeCase); // hello_world
-  print('Hello World! 2026'.toSlug); // hello-world-2026
+  print('hello world'.toTitleCase()); // Hello World
+  print('hello world'.capitalize()); // Hello world
+  print('helloWorld'.toSnakeCase()); // hello_world
+  print('Hello World! 2026'.toSlug()); // hello-world-2026
 
-  print('42'.toIntOrNull); // 42
-  print('bad'.toIntOrZero); // 0
-  print('12.5'.toDoubleOrNull); // 12.5
+  print('42'.toIntOrNull()); // 42
+  print('bad'.toIntOrZero()); // 0
+  print('12.5'.toDoubleOrNull()); // 12.5
 
   print('01:30'.toDuration()); // 0:01:30.000000
   print('A long article body'.readingTimeMinutes); // 1
@@ -176,7 +176,7 @@ String? name;
 
 final safe = name.orEmpty; // ''
 final normalized = '   '.orNull; // null
-final displayName = name.mapNotBlank((value) => value.toTitleCase);
+final displayName = name.mapNotBlank((value) => value.toTitleCase());
 ```
 
 ## Number And Duration Extensions
@@ -184,7 +184,7 @@ final displayName = name.mapNotBlank((value) => value.toTitleCase);
 ```dart
 import 'package:gmana/extensions.dart';
 
-final retryDelay = 500.ms;
+final retryDelay = 500.milliseconds;
 final timeout = 30.seconds;
 final cacheTtl = 2.hours;
 
@@ -201,10 +201,10 @@ Duration formatting:
 ```dart
 final duration = Duration(hours: 1, minutes: 2, seconds: 34);
 
-print(duration.toHumanizedString()); // 1:02:34
-print(duration.toPaddedString()); // 01:02:34
-print(duration.toVerboseString()); // 1h 2m 34s
-print(duration.toWordString()); // 1 hour, 2 minutes, 34 seconds
+print(duration.toClockString(padLeading: false)); // 1:02:34
+print(duration.toClockString()); // 01:02:34
+print(duration.toCompactString(maxUnits: 3)); // 1h 2m 34s
+print(duration.toNaturalString(maxUnits: 3)); // 1 hour 2 minutes 34 seconds
 print(Duration(minutes: -5).toRelativeString()); // 5 minutes ago
 ```
 
@@ -224,7 +224,7 @@ print(scores.runningSum().toList()); // [10, 30, 60, 100]
 print([1, 2, 3, 4, 5].chunked(2).toList()); // [[1, 2], [3, 4], [5]]
 print(['a', 'bb', 'c'].groupBy((value) => value.length)); // {1: [a, c], 2: [bb]}
 print([[1, 2], [3, 4]].flattenToList()); // [1, 2, 3, 4]
-print([1, null, 2].whereNotNull.toList()); // [1, 2]
+print([1, null, 2].nonNulls.toList()); // [1, 2]
 ```
 
 Stream helpers:

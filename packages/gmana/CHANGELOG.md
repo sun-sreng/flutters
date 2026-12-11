@@ -1,3 +1,73 @@
+## Unreleased
+
+**Breaking.** The extensions were reorganized so each concept has one name and
+names follow one rule. `package:gmana/extensions.dart` still exports everything;
+only code that imported files under `src/extensions/` must change paths.
+
+- Sources moved into `src/extensions/{async,collection,core,number,text,time}/`,
+  one file per receiver type, with the nullable variant in the same file.
+- `toX` conversions and verb-named members are now methods, not getters.
+- Members that `dart:core` already provides, aliases, and duplicates were
+  removed.
+
+### Added
+
+- `DurationFormatX.toClockString({padLeading})`.
+- `NumX.isPositive`, `IntX.isPerfect`, `StringX.wordCount`.
+- `percentageOf(total, {ifZero})` and
+  `normalized(fromMin, fromMax, {toMin, toMax, clamp, ifEmptyRange})`.
+
+### Migration
+
+| Old | New |
+| --- | --- |
+| `s.toCamelCase`, `toKebabCase`, `toSnakeCase`, `toScreamingSnakeCase`, `toPascalCase`, `toDotCase`, `toTitleCase`, `toSlug` | Same name with `()` |
+| `s.toBool`, `toBoolOrNull`, `toIntOrNull`, `toIntOrZero`, `toDoubleOrNull`, `toDoubleOrZero`, `toDurationOrNull`, `toUriOrNull`, `toJsonMapOrNull`, `toBase64` | Same name with `()` |
+| `s.removeWhitespace`, `normalizeWhitespace`, `stripHtmlTags`, `swapCase`, `capitalize` | Same name with `()` |
+| `s.toSentenceCase` | `s.capitalize()` |
+| `s.jsonDecodeOrNull` | `s.toJsonOrNull()` |
+| `s.fromBase64OrNull` | `s.decodeBase64OrNull()` |
+| `String?.orNull` | `nullIfBlank` |
+| `s.toDateTime`, `toDateTimeOrNull`, `toIsoDateString` (`StringDateX`) | `StringX` methods with `()` |
+| `s.year`, `month`, `day`, `weekday` | `s.toDateTimeOrNull()?.year` … |
+| `s.addDays(n)`, `subtractDays(n)` | `s.toDateTimeOrNull()?.add(n.days)` |
+| `s.daysUntil(o)`, `differenceFrom(o)` | parse both, then `DateTimeX.daysUntil` / `difference` |
+| `date.toDateStringOrNull` | `date.toDateStringOrNull()` |
+| `n.toOrdinal`, `toRoman`, `toRadians`, `toDegrees` | Same name with `()` |
+| `n.toFixed(d)` | `n.toStringAsFixed(d)` |
+| `n.clampNum(a, b)` | `n.clamp(a, b)` |
+| `i.isMultipleOf(f)` | `i.isDivisibleBy(f)` |
+| `n.safePercentageOf(t, fallback: f)` | `n.percentageOf(t, ifZero: f)` |
+| `n.normalized(a, b, toMin, toMax)` (positional) | `n.normalized(a, b, toMin: …, toMax: …)` |
+| `n.normalizedClamped(…)` | `n.normalized(…, clamp: true)` |
+| `n.safeNormalized(…, fallback: f)` | `n.normalized(…, ifEmptyRange: f)` |
+| `int?`/`double?`/`num?`/`bool?` `.orDefault(x)` | `value ?? x` |
+| `int?`/`double?`/`num?` `.mapNotNull(f)` | `value.letOrNull(f)` |
+| `x.isNull`, `x.isNotNull` | `x == null`, `x != null` |
+| `5.ms`, `5.millis` | `5.milliseconds` |
+| `5.us`, `5.micros` | `5.microseconds` |
+| `5.sec`, `5.secs` | `5.seconds` |
+| `n.fortnight(s)` | `(n * 2).weeks` |
+| `n.nanosecond(s)` | Removed (Duration has microsecond resolution) |
+| `d.toHHMMSS()`, `d.toPaddedString()` | `d.toClockString()` |
+| `d.toHumanizedString()` | `d.toClockString(padLeading: false)` |
+| `d.toVerboseString()` | `d.toCompactString(maxUnits: 3)` (days now split out of hours) |
+| `d.toWordString()` | `d.toNaturalString(maxUnits: 3)` (space-separated, no commas) |
+| `d.toHuman()` | `d.toCompactString()`; `toDetailedString()` for milliseconds |
+| `d.totalDays`, `totalHours`, `totalMinutes`, `toSeconds()` | `d.inDaysDouble`, `inHoursDouble`, `inMinutesDouble`, `inSecondsDouble` |
+| `d.percentOf(t)` | `d.progressOf(t) * 100` |
+| `d.roundToMinutes()`, `roundToSeconds()`, `floorToMinutes()`, `ceilToMinutes()` | `d.roundTo(1.minutes)`, `roundTo(1.seconds)`, `floorTo(1.minutes)`, `ceilTo(1.minutes)` (floor now rounds negatives down) |
+| `d.clamp(a, b)`, `d.min(o)`, `d.max(o)`, `d.isBetween(a, b)` | `ComparableX`: `coerceIn(a, b)`, `coerceAtMost(o)`, `coerceAtLeast(o)`, `isInRange(a, b)` / `isInRangeExclusive` |
+| `DurationX.abs` (explicit) | `d.abs()` |
+| `DurationNaturalLanguageX` | `DurationFormatX` |
+| `a.coerceMax(b)`, `a.coerceMin(b)` | `a.coerceAtLeast(b)`, `a.coerceAtMost(b)` |
+| `StopwatchX.measure(f)`, `measureAsync(f)` | `f.timed()`, `f.timedAsync()` |
+| `items.whereNotNull`, `items.compact()` | `items.nonNulls` (dart:core) |
+| `items.compactMap(f)` | `items.mapNotNull(f)` |
+| `IterableX.firstOrNull`, `lastOrNull`, `elementAtOrNull` | `dart:core` members of the same name (`elementAtOrNull` throws on a negative index; `List.getOrNull` does not) |
+| `map.whereNotNullValues`, `map.compact()` | `map.nonNullValues` |
+| `list.shuffled([random])`, `list.distinct()` | `list.shuffled`, `list.distinct` (getters) |
+
 ## 0.2.3 - 2026-11-15
 
 `gmana` now contains the code of `gmana_functional`, `gmana_utils`,

@@ -43,16 +43,6 @@ void main() {
   });
 
   group('ObjectNullableX', () {
-    test('isNull and isNotNull', () {
-      const String? missing = null;
-      final present = _maybe('a');
-
-      expect(missing.isNull, isTrue);
-      expect(missing.isNotNull, isFalse);
-      expect(present.isNull, isFalse);
-      expect(present.isNotNull, isTrue);
-    });
-
     test('letOrNull only runs for non-null values', () {
       const String? missing = null;
       final present = _maybe('abc');
@@ -92,8 +82,7 @@ void main() {
       const bool? flag = null;
 
       expect(number.orZero, 0);
-      expect(number.orDefault(9), 9);
-      expect(flag.orDefault(fallback: true), isTrue);
+      expect(flag.orTrue, isTrue);
     });
   });
 }

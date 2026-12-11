@@ -29,6 +29,9 @@ extension NumX on num {
   /// Returns true if this value is not zero.
   bool get isNotZero => this != 0;
 
+  /// Whether this value is greater than zero.
+  bool get isPositive => this > 0;
+
   /// Returns this value multiplied by itself.
   num get squared => this * this;
 
@@ -61,72 +64,49 @@ extension NumX on num {
   double lerp(num a, num b) => (a + (b - a) * toDouble()).toDouble();
 
   /// Returns this value as a percentage of [total].
-  double percentageOf(num total) {
+  ///
+  /// Throws [ArgumentError] when [total] is zero, unless [ifZero] is given.
+  double percentageOf(num total, {double? ifZero}) {
     if (total == 0) {
+      if (ifZero != null) return ifZero;
       throw ArgumentError.value(total, 'total', 'must not be zero');
     }
     return (toDouble() / total) * 100;
   }
 
-  /// Returns this value as a percentage of [total], or [fallback] if [total] is zero.
-  double safePercentageOf(num total, {double fallback = 0.0}) =>
-      total == 0 ? fallback : percentageOf(total);
-
-  /// Normalizes this value from `[fromMin, fromMax]` into `[toMin, toMax]`.
+  /// Maps this value from `[fromMin, fromMax]` into `[toMin, toMax]`.
+  ///
+  /// With [clamp] the result is kept inside `[toMin, toMax]`. Throws
+  /// [ArgumentError] when the source range is empty, unless [ifEmptyRange]
+  /// is given.
+  ///
+  /// ```dart
+  /// 5.normalized(0, 10);                       // 0.5
+  /// 15.normalized(0, 10, clamp: true);         // 1.0
+  /// 3.normalized(2, 2, ifEmptyRange: 0);       // 0.0
+  /// ```
   double normalized(
-    num fromMin,
-    num fromMax, [
-    num toMin = 0.0,
-    num toMax = 1.0,
-  ]) {
-    final range = fromMax - fromMin;
-    if (range == 0) {
-      throw ArgumentError(
-        'Source range cannot be zero (fromMin == fromMax == $fromMin)',
-      );
-    }
-    return ((toMax - toMin) * ((toDouble() - fromMin) / range) + toMin)
-        .toDouble();
-  }
-
-  /// Same as [normalized] but clamps the result to `[toMin, toMax]`.
-  double normalizedClamped(
-    num fromMin,
-    num fromMax, [
-    num toMin = 0.0,
-    num toMax = 1.0,
-  ]) {
-    final low = min(toMin, toMax).toDouble();
-    final high = max(toMin, toMax).toDouble();
-    return normalized(fromMin, fromMax, toMin, toMax).clamp(low, high);
-  }
-
-  /// Returns this value constrained to the inclusive range [[min], [max]].
-  num clampNum(num min, num max) {
-    if (max < min) {
-      throw ArgumentError.value(
-        max,
-        'max',
-        'must be greater than or equal to min',
-      );
-    }
-    if (this < min) return min;
-    if (this > max) return max;
-    return this;
-  }
-
-  /// Safe normalization that falls back to [fallback] if the source range is zero.
-  double safeNormalized(
     num fromMin,
     num fromMax, {
     num toMin = 0.0,
     num toMax = 1.0,
-    double fallback = 0.0,
+    bool clamp = false,
+    double? ifEmptyRange,
   }) {
     final range = fromMax - fromMin;
-    if (range == 0) return fallback;
-    return ((toMax - toMin) * ((toDouble() - fromMin) / range) + toMin)
-        .toDouble();
+    if (range == 0) {
+      if (ifEmptyRange != null) return ifEmptyRange;
+      throw ArgumentError(
+        'Source range cannot be zero (fromMin == fromMax == $fromMin)',
+      );
+    }
+    final value =
+        ((toMax - toMin) * ((toDouble() - fromMin) / range) + toMin).toDouble();
+    if (!clamp) return value;
+    return value.clamp(
+      min(toMin, toMax).toDouble(),
+      max(toMin, toMax).toDouble(),
+    );
   }
 
   // --- Rounding and Multiples ---
@@ -164,10 +144,10 @@ extension NumX on num {
   // --- Angles and powers ---
 
   /// Interprets this value as degrees and converts it to radians.
-  double get toRadians => toDouble() * pi / 180;
+  double toRadians() => toDouble() * pi / 180;
 
   /// Interprets this value as radians and converts it to degrees.
-  double get toDegrees => toDouble() * 180 / pi;
+  double toDegrees() => toDouble() * 180 / pi;
 
   /// Raises this value to [exponent].
   ///
@@ -197,4 +177,39 @@ void _checkNonZeroMultiple(num multiple) {
   if (multiple == 0) {
     throw ArgumentError.value(multiple, 'multiple', 'must not be zero');
   }
+}
+
+/// Extensions for nullable [num] values providing safe defaults.
+/// Covers both [int?] and [double?] due to Dart's type hierarchy.
+extension NumNullableX on num? {
+  /// Checks if the value is null or negative.
+  bool get isNullOrNegative => this == null || this! < 0;
+
+  /// Checks if the value is null, infinite, or `NaN`.
+  bool get isNullOrNotFinite => this == null || !this!.isFinite;
+
+  /// Checks if the value is null or positive.
+  bool get isNullOrPositive => this == null || this! > 0;
+
+  /// Checks if the value is null or zero.
+  bool get isNullOrZero => this == null || this == 0;
+
+  /// Returns the value if it is finite, otherwise null.
+  num? get finiteOrNull => this != null && this!.isFinite ? this : null;
+
+  /// Returns the value if it is not zero, otherwise null.
+  num? get nonZeroOrNull => this == 0 ? null : this;
+
+  /// Returns the string representation or an empty string if null.
+  String get orEmptyString => this?.toString() ?? '';
+
+  /// Returns the value or `0` if null.
+  num get orZero => this ?? 0;
+
+  /// Returns the value or [fallback] if null, infinite, or `NaN`.
+  num orDefaultIfNotFinite(num fallback) =>
+      isNullOrNotFinite ? fallback : this!;
+
+  /// Returns the value or [fallback] if null or zero.
+  num orDefaultIfZero(num fallback) => isNullOrZero ? fallback : this!;
 }

@@ -81,8 +81,8 @@ extension MapX<K, V> on Map<K, V> {
 
 /// Extension on [Map] with nullable values providing null-filtering utilities.
 extension MapNullableValuesX<K, V extends Object> on Map<K, V?> {
-  /// Removes null values, returning `Map<K, V>`.
-  Map<K, V> get whereNotNullValues {
+  /// A copy without the null-valued entries, typed `Map<K, V>`.
+  Map<K, V> get nonNullValues {
     final result = <K, V>{};
     for (final entry in entries) {
       if (entry.value != null) {
@@ -91,9 +91,6 @@ extension MapNullableValuesX<K, V extends Object> on Map<K, V?> {
     }
     return result;
   }
-
-  /// Alias for [whereNotNullValues].
-  Map<K, V> compact() => whereNotNullValues;
 }
 
 /// Extension on nullable [Map] values providing safe defaults.

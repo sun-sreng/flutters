@@ -2,7 +2,7 @@ import 'package:gmana/extensions.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('DurationNaturalLanguageX', () {
+  group('DurationFormatX', () {
     test('formats compact strings', () {
       expect(const Duration(hours: 2, minutes: 3).toCompactString(), '2h 3m');
       expect(const Duration(seconds: 45).toCompactString(), '45s');
@@ -128,14 +128,17 @@ void main() {
       );
     });
 
-    // toClockString was removed — use DurationX.toHumanizedString instead
-    test('clock format via DurationX', () {
+    test('toClockString without leading padding', () {
       expect(
-        const Duration(hours: 1, minutes: 3, seconds: 7).toHumanizedString(),
+        const Duration(
+          hours: 1,
+          minutes: 3,
+          seconds: 7,
+        ).toClockString(padLeading: false),
         '1:03:07',
       );
       expect(
-        const Duration(minutes: 4, seconds: 2).toHumanizedString(),
+        const Duration(minutes: 4, seconds: 2).toClockString(padLeading: false),
         '4:02',
       );
     });

@@ -30,7 +30,7 @@ void main() {
         functional.unit,
       ),
     );
-    expect(extensions.StringX('hello world').toTitleCase, 'Hello World');
+    expect(extensions.StringX('hello world').toTitleCase(), 'Hello World');
     expect(
       validation.StringValidation('user@example.com').isValidEmail,
       isTrue,

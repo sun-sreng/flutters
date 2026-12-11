@@ -1,14 +1,82 @@
-import 'duration_ext.dart' show DurationX;
-
-/// Alternative duration formatting for human-readable UI copy.
+/// String formatting for [Duration].
 ///
-/// Complements [DurationX] with additional UI-friendly formats:
-/// - [toNaturalString] - word-based, top-2 units: `"1 hour 2 minutes"`
-/// - [toCompactString] - abbreviated top-2 units: `"1h 2m"`
+/// - [toIso8601String] - machine format: `"PT1H2M3S"`
+/// - [toClockString] - clock face: `"01:02:34"` or `"1:02:34"`
+/// - [toCompactString] - abbreviated top units: `"1h 2m"`
 /// - [toDetailedString] - abbreviated with milliseconds: `"1m 0s 500ms"`
+/// - [toNaturalString] - word-based top units: `"1 hour 2 minutes"`
 /// - [toNaturalSentence] - word-based with conjunction: `"1 hour and 2 minutes"`
 /// - [toApproximateString] - rounded friendly text: `"about 2 hours"`
-extension DurationNaturalLanguageX on Duration {
+/// - [toRelativeString] - signed relative text: `"in 2 hours"`, `"5 minutes ago"`
+extension DurationFormatX on Duration {
+  /// Formats this duration as ISO-8601 duration text, such as `PT1H2M3S`.
+  ///
+  /// Negative durations are prefixed with `-`, for example `-PT30S`.
+  String toIso8601String() {
+    final absolute = Duration(microseconds: inMicroseconds.abs());
+    if (absolute == Duration.zero) return 'PT0S';
+
+    final days = absolute.inDays;
+    final hours = absolute.inHours % 24;
+    final minutes = absolute.inMinutes % 60;
+    final seconds = absolute.inSeconds % 60;
+    final microseconds =
+        absolute.inMicroseconds % Duration.microsecondsPerSecond;
+
+    final buffer = StringBuffer();
+    if (isNegative) buffer.write('-');
+    buffer.write('P');
+    if (days > 0) buffer.write('${days}D');
+
+    if (hours > 0 ||
+        minutes > 0 ||
+        seconds > 0 ||
+        microseconds > 0 ||
+        days == 0) {
+      buffer.write('T');
+      if (hours > 0) buffer.write('${hours}H');
+      if (minutes > 0) buffer.write('${minutes}M');
+      if (seconds > 0 || microseconds > 0) {
+        if (microseconds == 0) {
+          buffer.write('${seconds}S');
+        } else {
+          final fraction = microseconds
+              .toString()
+              .padLeft(6, '0')
+              .replaceFirst(RegExp(r'0+$'), '');
+          buffer.write('$seconds.${fraction}S');
+        }
+      }
+    }
+
+    return buffer.toString();
+  }
+
+  /// Formats this duration as a clock: `HH:MM:SS`, or `MM:SS` under an hour.
+  ///
+  /// With [padLeading] false the leading field is not zero-padded.
+  ///
+  /// ```dart
+  /// const Duration(hours: 1, minutes: 2, seconds: 34).toClockString(); // '01:02:34'
+  /// const Duration(minutes: 2, seconds: 5).toClockString();             // '02:05'
+  /// const Duration(minutes: 2, seconds: 5).toClockString(padLeading: false); // '2:05'
+  /// ```
+  String toClockString({bool padLeading = true}) {
+    final absolute = Duration(microseconds: inMicroseconds.abs());
+    final hours = absolute.inHours;
+    final minutes = absolute.inMinutes % 60;
+    final seconds = absolute.inSeconds % 60;
+
+    String two(int value) => '$value'.padLeft(2, '0');
+    String lead(int value) => padLeading ? two(value) : '$value';
+
+    final body =
+        hours > 0
+            ? '${lead(hours)}:${two(minutes)}:${two(seconds)}'
+            : '${lead(minutes)}:${two(seconds)}';
+    return isNegative ? '-$body' : body;
+  }
+
   /// Short compact form showing the most significant non-zero units.
   ///
   /// ```dart
@@ -32,8 +100,7 @@ extension DurationNaturalLanguageX on Duration {
 
   /// Abbreviated breakdown including milliseconds.
   ///
-  /// Unlike [DurationX.toVerboseString], always includes milliseconds
-  /// when non-zero and always shows seconds.
+  /// Always shows seconds, and milliseconds when non-zero.
   ///
   /// ```dart
   /// const Duration(minutes: 1, milliseconds: 500).toDetailedString(); // '1m 0s 500ms'
@@ -56,8 +123,6 @@ extension DurationNaturalLanguageX on Duration {
 
   /// Natural-language description using the largest non-zero units.
   ///
-  /// Unlike [DurationX.toWordString], uses a space separator and
-  /// limits output to two units by default.
   ///
   /// ```dart
   /// const Duration(hours: 2, minutes: 3).toNaturalString(); // '2 hours 3 minutes'
@@ -126,6 +191,33 @@ extension DurationNaturalLanguageX on Duration {
     }
 
     return inMicroseconds < 0 ? '$body ago' : body;
+  }
+
+  /// Signed relative text: `'in 2 hours'`, `'5 minutes ago'`, `'just now'`.
+  String toRelativeString() {
+    final absolute = Duration(microseconds: inMicroseconds.abs());
+
+    if (absolute.inSeconds < 10) return 'just now';
+
+    final String body;
+    if (absolute.inDays >= 365) {
+      final years = (absolute.inDays / 365).round();
+      body = '$years ${years == 1 ? 'year' : 'years'}';
+    } else if (absolute.inDays >= 30) {
+      final months = (absolute.inDays / 30).round();
+      body = '$months ${months == 1 ? 'month' : 'months'}';
+    } else if (absolute.inDays >= 1) {
+      body = '${absolute.inDays} ${absolute.inDays == 1 ? 'day' : 'days'}';
+    } else if (absolute.inHours >= 1) {
+      body = '${absolute.inHours} ${absolute.inHours == 1 ? 'hour' : 'hours'}';
+    } else if (absolute.inMinutes >= 1) {
+      body =
+          '${absolute.inMinutes} ${absolute.inMinutes == 1 ? 'minute' : 'minutes'}';
+    } else {
+      body = '${absolute.inSeconds} seconds';
+    }
+
+    return isNegative ? '$body ago' : 'in $body';
   }
 }
 

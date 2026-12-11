@@ -26,15 +26,6 @@ extension IntX on int {
     return result.reversed.toList();
   }
 
-  /// Returns true if this value is negative.
-  bool get isNegative => this < 0;
-
-  /// Returns true if this value is positive.
-  bool get isPositive => this > 0;
-
-  /// Returns true if this value is zero.
-  bool get isZero => this == 0;
-
   /// Returns this value clamped to zero or above.
   int get nonNegative => this < 0 ? 0 : this;
 
@@ -91,12 +82,6 @@ extension IntX on int {
     }
     return this % divisor == 0;
   }
-
-  /// Returns true if this value is a multiple of [factor].
-  bool isMultipleOf(int factor) => isDivisibleBy(factor);
-
-  /// Returns true if this value is between [min] and [max] inclusively.
-  bool isBetween(int min, int max) => this >= min && this <= max;
 
   /// Whether this value is a prime number.
   ///
@@ -177,4 +162,28 @@ extension IntX on int {
     }
     return sum == this;
   }
+}
+
+/// Specific extensions for nullable [int] to preserve explicit type contracts.
+extension IntNullableX on int? {
+  /// Checks if the value is null or negative.
+  bool get isNullOrNegative => this == null || this! < 0;
+
+  /// Checks if the value is null or positive.
+  bool get isNullOrPositive => this == null || this! > 0;
+
+  /// Checks if the value is null or zero.
+  bool get isNullOrZero => this == null || this == 0;
+
+  /// Returns the value if it is not zero, otherwise null.
+  int? get nonZeroOrNull => this == 0 ? null : this;
+
+  /// Returns the decimal string representation or an empty string if null.
+  String get orEmptyString => this?.toString() ?? '';
+
+  /// Returns the value or `0` if null.
+  int get orZero => this ?? 0;
+
+  /// Returns the value or [fallback] if null or zero.
+  int orDefaultIfZero(int fallback) => isNullOrZero ? fallback : this!;
 }

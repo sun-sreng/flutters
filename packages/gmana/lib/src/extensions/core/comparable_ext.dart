@@ -41,19 +41,9 @@ extension ComparableX<T extends Comparable<T>> on T {
   T coerceAtMost(T max) => compareTo(max) > 0 ? max : this;
 
   /// Whether this value falls within [[min], [max]] inclusively.
-  ///
-  /// Named `isInRange` rather than `isBetween` because
-  /// `StringDateX.isBetween` already claims that name on [String]
-  /// with date-parsing semantics.
   bool isInRange(T min, T max) => compareTo(min) >= 0 && compareTo(max) <= 0;
 
   /// Whether this value falls strictly between [min] and [max].
   bool isInRangeExclusive(T min, T max) =>
       compareTo(min) > 0 && compareTo(max) < 0;
-
-  /// The larger of this value and [other].
-  T coerceMax(T other) => compareTo(other) >= 0 ? this : other;
-
-  /// The smaller of this value and [other].
-  T coerceMin(T other) => compareTo(other) <= 0 ? this : other;
 }

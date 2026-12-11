@@ -68,27 +68,27 @@ final message = parseCount('4').fold(
 ```dart
 import 'package:gmana/extensions.dart';
 
-final slug = 'Hello World!'.toSlug; // hello-world
-final maybeAge = '42'.toIntOrNull; // 42
-final title = 'hello world'.toTitleCase; // Hello World
+final slug = 'Hello World!'.toSlug(); // hello-world
+final maybeAge = '42'.toIntOrNull(); // 42
+final title = 'hello world'.toTitleCase(); // Hello World
 ```
 
 | API                                                     | Use it for                                            |
 | ------------------------------------------------------- | ----------------------------------------------------- |
-| `orEmpty`, `orNull`                                     | Normalize nullable or blank strings.                  |
+| `orEmpty`, `nullIfBlank`, `ifBlank(fallback)`          | Normalize nullable or blank strings.                  |
 | `mapNotBlank(transform)`                                | Transform only non-null, non-blank strings.           |
 | `isAlphaNumeric`, `isBlank`, `isNotBlank` (predicates)  | Common text checks, also on `String?`.                |
-| `jsonDecodeOrNull`                                      | Decode JSON without throwing on invalid input.        |
+| `toJsonOrNull()`, `toJsonMapOrNull()`                   | Decode JSON without throwing on invalid input.        |
 | `readingTimeMinutes`                                    | Estimate reading time at 225 words per minute.        |
-| `removeWhitespace`, `reversed`                          | Transform string content.                             |
-| `toBool`                                                | Parse `'true'` as `true`; everything else is `false`. |
-| `toCamelCase`, `toKebabCase`, `toSnakeCase`             | Convert naming style.                                 |
-| `toScreamingSnakeCase`, `toSentenceCase`, `toTitleCase` | Convert text casing.                                  |
-| `toSlug`                                                | Build a URL-safe lowercase slug.                      |
-| `toDoubleOrNull`, `toDoubleOrZero`                      | Parse doubles safely.                                 |
-| `toIntOrNull`, `toIntOrZero`                            | Parse integers safely.                                |
-| `toUriOrNull`                                           | Parse a URI safely.                                   |
-| `toDuration()`, `toDurationOrNull`                      | Parse `SS`, `MM:SS`, or `HH:MM:SS`.                   |
+| `removeWhitespace()`, `reversed`                        | Transform string content.                             |
+| `toBool()`, `toBoolOrNull()`                            | Parse `'true'` as `true`; everything else is `false`. |
+| `toCamelCase()`, `toKebabCase()`, `toSnakeCase()`       | Convert naming style.                                 |
+| `toScreamingSnakeCase()`, `capitalize()`, `toTitleCase()` | Convert text casing.                                  |
+| `toSlug()`                                              | Build a URL-safe lowercase slug.                      |
+| `toDoubleOrNull()`, `toDoubleOrZero()`                  | Parse doubles safely.                                 |
+| `toIntOrNull()`, `toIntOrZero()`                        | Parse integers safely.                                |
+| `toUriOrNull()`                                         | Parse a URI safely.                                   |
+| `toDuration()`, `toDurationOrNull()`                    | Parse `SS`, `MM:SS`, or `HH:MM:SS`.                   |
 | `countOccurrences(pattern)`                             | Count non-overlapping matches.                        |
 | `repeat(count)`                                         | Repeat the string.                                    |
 | `truncate(maxLength)`                                   | Truncate with an ellipsis.                            |
@@ -102,18 +102,17 @@ import 'package:gmana/extensions.dart';
 
 final pageNumbers = 1.to(5).toList(); // [1, 2, 3, 4, 5]
 final percent = 260.normalized(0, 300).roundTo(2); // 0.87
-final retryDelay = 500.ms;
+final retryDelay = 500.milliseconds;
 ```
 
 | API                                                     | Use it for                                               |
 | ------------------------------------------------------- | -------------------------------------------------------- |
 | `bool?.isNullOrFalse`, `orFalse`, `orTrue`              | Nullable boolean defaults.                               |
-| `double?.isNullOrZero`, `orZero`, `orDefault(fallback)` | Nullable double defaults.                                |
-| `int?.isNullOrZero`, `orZero`, `orDefault(fallback)`    | Nullable integer defaults.                               |
-| `num?.isNullOrZero`, `orZero`, `orDefault(fallback)`    | Nullable number defaults.                                |
+| `double?.isNullOrZero`, `orZero`, `orDefaultIfNaN(x)`   | Nullable double defaults (plain `??` for the rest).      |
+| `int?.isNullOrZero`, `orZero`, `orDefaultIfZero(x)`     | Nullable integer defaults.                               |
+| `num?.isNullOrZero`, `orZero`, `orDefaultIfNotFinite(x)`| Nullable number defaults.                                |
 | `digitCount`, `digits`                                  | Inspect integer digits.                                  |
 | `int.isEven`, `int.isOdd`                               | Integer parity checks.                                   |
-| `int.isBetween(min, max)`                               | Inclusive integer range check.                           |
 | `times(action)`                                         | Run an action `n` times.                                 |
 | `to(end, step: 1)`                                      | Build an inclusive integer range.                        |
 | `celsiusToFahrenheit`, `celsiusToKelvin`                | Temperature conversions.                                 |
@@ -125,9 +124,8 @@ final retryDelay = 500.ms;
 | `roundToMultiple(multiple)`                             | Round to the nearest multiple.                           |
 | `num.isBetween(min, max)`                               | Inclusive numeric range check.                           |
 | `lerp(a, b)`                                            | Linear interpolation where the number is `t`.            |
-| `normalized(fromMin, fromMax, [toMin, toMax])`          | Map a value from one range into another.                 |
-| `normalizedClamped(...)`                                | Normalize and clamp to the output range.                 |
-| `safeNormalized(...)`                                   | Normalize with a fallback when the source range is zero. |
+| `normalized(fromMin, fromMax, {toMin, toMax, clamp, ifEmptyRange})` | Map a value from one range into another.     |
+| `percentageOf(total, {ifZero})`                         | Percentage of a total, with an optional zero fallback.   |
 | `roundTo(places)`                                       | Round to decimal places.                                 |
 
 ## Duration Extensions
@@ -138,38 +136,35 @@ import 'package:gmana/extensions.dart';
 await 2.seconds.delay;
 
 final duration = Duration(hours: 1, minutes: 2, seconds: 34);
-duration.toHumanizedString(); // 1:02:34
-duration.toWordString(); // 1 hour, 2 minutes, 34 seconds
+duration.toClockString(padLeading: false); // 1:02:34
+duration.toNaturalString(maxUnits: 3); // 1 hour 2 minutes 34 seconds
 ```
 
-`package:gmana/extensions.dart` exports a single `Duration` extension API from
-`duration_ext.dart`. The alternative natural-language duration helpers remain
-available only by direct import from `extensions/duration_natural_language_ext.dart`.
+Arithmetic lives in `DurationX`; every string format lives in `DurationFormatX`.
+Ordering helpers (`coerceIn`, `coerceAtLeast`, `coerceAtMost`, `isInRange`) come
+from `ComparableX`.
 
 | API                                                                     | Use it for                                          |
 | ----------------------------------------------------------------------- | --------------------------------------------------- |
-| `1.microseconds`, `1.ms`, `1.milliseconds`                              | Create short durations from numbers.                |
+| `1.microseconds`, `1.milliseconds` (and singular forms)                 | Create short durations from numbers.                |
 | `1.seconds`, `1.minutes`, `1.hours`, `1.days`, `1.weeks`                | Create larger durations from numbers.               |
 | `delay`, `delayed(callback)`                                            | Wait for a duration in async code.                  |
-| `abs`, `isNegative`, `isPositive`, `isZero`                             | Inspect duration sign.                              |
+| `isPositive`, `isZero`, `sign`                                          | Inspect duration sign.                              |
 | `inSecondsDouble`, `inMinutesDouble`, `inHoursDouble`                   | Fractional unit conversions.                        |
 | `inDaysDouble`, `inWeeksDouble`, `inMillisecondsDouble`                 | Fractional unit conversions.                        |
 | `operator *`, `operator /`                                              | Scale durations.                                    |
-| `clamp(min, max)`, `coerceAtLeast(min)`, `coerceAtMost(max)`            | Bound durations.                                    |
-| `toHHMMSS()`                                                            | Format for timers and players.                      |
-| `toHuman()`                                                             | Compact human-readable output.                      |
+| `coerceIn(min, max)`, `coerceAtLeast(min)`, `coerceAtMost(max)`         | Bound durations.                                    |
+| `toClockString({padLeading})`                                           | Format for timers and players.                      |
+| `toCompactString()`, `toDetailedString()`                               | Compact human-readable output.                      |
+| `toNaturalString()`, `toNaturalSentence()`, `toApproximateString()`     | Word-based output.                                  |
+| `toIso8601String()`                                                     | ISO-8601 duration text.                             |
 | `hoursPart`, `minutesPart`, `secondsPart`, `millisecondsPart`           | Component accessors.                                |
-| `totalDays`, `totalHours`, `totalMinutes`                               | Fractional totals.                                  |
-| `ceilToMinutes()`, `floorToMinutes()`, `roundToMinutes()`               | Minute rounding.                                    |
-| `roundToSeconds()`                                                      | Second rounding.                                    |
+| `ceilTo(interval)`, `floorTo(interval)`, `roundTo(interval)`            | Round to any interval, e.g. `roundTo(1.minutes)`.   |
 | `isLongerThan(other)`, `isShorterThan(other)`, `isWithin(range, other)` | Duration comparisons.                               |
 | `progressOf(total)`                                                     | Convert elapsed duration into a 0-1 progress value. |
 | `remainingIn(total)`                                                    | Calculate remaining duration.                       |
 | `toFrames(fps)`, `DurationX.fromFrames(frames, fps)`            | Convert between duration and frame counts.          |
-| `toHumanizedString()`, `toPaddedString()`                               | Stopwatch-style formatting.                         |
 | `toRelativeString()`                                                    | Format as `in 2 hours` or `5 minutes ago`.          |
-| `toSeconds()`                                                           | Fractional seconds.                                 |
-| `toVerboseString()`, `toWordString()`                                   | Longer display strings.                             |
 
 ## Iterable And Stream Extensions
 
@@ -185,8 +180,8 @@ final grouped = ['a', 'bb'].groupBy((value) => value.length);
 
 | API                                                     | Use it for                                              |
 | ------------------------------------------------------- | ------------------------------------------------------- |
-| `whereNotNull`, `compact()`                             | Remove null values from nullable iterables.             |
-| `compactMap(transform)`                                 | Transform and remove null results.                      |
+| `nonNulls` (dart:core)                                  | Remove null values from nullable iterables.             |
+| `mapNotNull(transform)`                                 | Transform and remove null results.                      |
 | `flatten()`, `flattenToList()`                          | Flatten nested iterables.                               |
 | `chunked(size)`                                         | Split an iterable into fixed-size chunks.               |
 | `distinctBy(keyOf)`                                     | Keep first item per key.                                |

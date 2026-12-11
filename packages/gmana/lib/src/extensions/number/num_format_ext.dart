@@ -135,14 +135,6 @@ extension NumFormatX on num {
     return '${(toDouble() * 100).toStringAsFixed(decimals)}%';
   }
 
-  /// Formats with exactly [decimals] decimal places.
-  ///
-  /// A guarded alias for [num.toStringAsFixed].
-  String toFixed(int decimals) {
-    _checkNonNegativeDecimals(decimals);
-    return toStringAsFixed(decimals);
-  }
-
   /// Formats with up to [decimals] decimal places, trimming trailing zeros.
   ///
   /// ```dart
@@ -158,7 +150,7 @@ extension NumFormatX on num {
 /// Integer-only formatting: ordinals, Roman numerals, and radix output.
 extension IntFormatX on int {
   /// English ordinal form: `1` -> `'1st'`, `12` -> `'12th'`, `23` -> `'23rd'`.
-  String get toOrdinal {
+  String toOrdinal() {
     final magnitude = abs();
     final lastTwo = magnitude % 100;
     final suffix =
@@ -176,9 +168,9 @@ extension IntFormatX on int {
   /// Roman numeral representation. Valid for 1 through 3999.
   ///
   /// ```dart
-  /// 2024.toRoman; // 'MMXXIV'
+  /// 2024.toRoman(); // 'MMXXIV'
   /// ```
-  String get toRoman {
+  String toRoman() {
     if (this < 1 || this > 3999) {
       throw ArgumentError.value(this, 'this', 'must be between 1 and 3999');
     }

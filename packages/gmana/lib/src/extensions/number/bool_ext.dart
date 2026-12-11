@@ -18,9 +18,6 @@ extension BoolNullableX on bool? {
   /// Returns the value or `true` if null.
   bool get orTrue => this ?? true;
 
-  /// Returns the value or [fallback] if null.
-  bool orDefault({required bool fallback}) => this ?? fallback;
-
   /// Resolves this nullable boolean into one of three values.
   T fold<T>({
     required T Function() whenTrue,

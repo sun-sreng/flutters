@@ -91,42 +91,42 @@ void main() {
     });
 
     test('toFixed and toTrimmed', () {
-      expect(3.14159.toFixed(2), '3.14');
+      expect(3.14159.toStringAsFixed(2), '3.14');
       expect(3.10.toTrimmed(2), '3.1');
       expect(3.0.toTrimmed(2), '3');
     });
   });
 
-  group('IntFormatX.toOrdinal', () {
+  group('IntFormatX.toOrdinal()', () {
     test('handles the regular suffixes', () {
-      expect(1.toOrdinal, '1st');
-      expect(2.toOrdinal, '2nd');
-      expect(3.toOrdinal, '3rd');
-      expect(4.toOrdinal, '4th');
-      expect(21.toOrdinal, '21st');
-      expect(101.toOrdinal, '101st');
+      expect(1.toOrdinal(), '1st');
+      expect(2.toOrdinal(), '2nd');
+      expect(3.toOrdinal(), '3rd');
+      expect(4.toOrdinal(), '4th');
+      expect(21.toOrdinal(), '21st');
+      expect(101.toOrdinal(), '101st');
     });
 
     test('handles the teens exception', () {
-      expect(11.toOrdinal, '11th');
-      expect(12.toOrdinal, '12th');
-      expect(13.toOrdinal, '13th');
-      expect(111.toOrdinal, '111th');
+      expect(11.toOrdinal(), '11th');
+      expect(12.toOrdinal(), '12th');
+      expect(13.toOrdinal(), '13th');
+      expect(111.toOrdinal(), '111th');
     });
   });
 
-  group('IntFormatX.toRoman', () {
+  group('IntFormatX.toRoman()', () {
     test('converts common values', () {
-      expect(1.toRoman, 'I');
-      expect(4.toRoman, 'IV');
-      expect(1994.toRoman, 'MCMXCIV');
-      expect(2024.toRoman, 'MMXXIV');
-      expect(3999.toRoman, 'MMMCMXCIX');
+      expect(1.toRoman(), 'I');
+      expect(4.toRoman(), 'IV');
+      expect(1994.toRoman(), 'MCMXCIV');
+      expect(2024.toRoman(), 'MMXXIV');
+      expect(3999.toRoman(), 'MMMCMXCIX');
     });
 
     test('rejects out-of-range values', () {
-      expect(() => 0.toRoman, throwsArgumentError);
-      expect(() => 4000.toRoman, throwsArgumentError);
+      expect(() => 0.toRoman(), throwsArgumentError);
+      expect(() => 4000.toRoman(), throwsArgumentError);
     });
   });
 

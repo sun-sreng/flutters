@@ -6,13 +6,6 @@ extension NumDurationX on num {
   /// Returns a duration in days.
   Duration get days => (this * Duration.microsecondsPerDay).microseconds;
 
-  /// Returns a duration in fortnights (14 days).
-  Duration get fortnight => fortnights;
-
-  /// Returns a duration in fortnights (14 days).
-  Duration get fortnights =>
-      (this * Duration.microsecondsPerDay * 14).microseconds;
-
   /// Returns a duration in hours.
   Duration get hour => hours;
 
@@ -25,9 +18,6 @@ extension NumDurationX on num {
   /// Returns a duration in microseconds.
   Duration get microseconds => Duration(microseconds: round());
 
-  /// Returns a duration in microseconds.
-  Duration get micros => microseconds;
-
   /// Returns a duration in milliseconds.
   Duration get millisecond => milliseconds;
 
@@ -35,38 +25,17 @@ extension NumDurationX on num {
   Duration get milliseconds =>
       (this * Duration.microsecondsPerMillisecond).microseconds;
 
-  /// Returns a duration in milliseconds.
-  Duration get millis => milliseconds;
-
   /// Returns a duration in minutes.
   Duration get minute => minutes;
 
   /// Returns a duration in minutes.
   Duration get minutes => (this * Duration.microsecondsPerMinute).microseconds;
 
-  /// Returns a duration in milliseconds.
-  Duration get ms => milliseconds;
-
-  /// Returns a duration in nanoseconds, rounded to the nearest microsecond.
-  Duration get nanosecond => nanoseconds;
-
-  /// Returns a duration in nanoseconds, rounded to the nearest microsecond.
-  Duration get nanoseconds => (this / 1000).microseconds;
-
   /// Returns a duration in seconds.
   Duration get second => seconds;
 
   /// Returns a duration in seconds.
   Duration get seconds => (this * Duration.microsecondsPerSecond).microseconds;
-
-  /// Returns a duration in seconds.
-  Duration get sec => seconds;
-
-  /// Returns a duration in seconds.
-  Duration get secs => seconds;
-
-  /// Returns a duration in microseconds.
-  Duration get us => microseconds;
 
   /// Returns a duration in weeks.
   Duration get week => weeks;

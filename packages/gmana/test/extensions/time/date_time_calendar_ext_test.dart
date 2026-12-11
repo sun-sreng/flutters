@@ -204,8 +204,8 @@ void main() {
       const DateTime? missing = null;
       final fallback = DateTime(2024);
 
-      expect(missing.toDateStringOrNull, isNull);
-      expect(DateTime(2024, 3, 5).toDateStringOrNull, '2024-03-05');
+      expect(missing.toDateStringOrNull(), isNull);
+      expect(DateTime(2024, 3, 5).toDateStringOrNull(), '2024-03-05');
       expect(missing.orDate(fallback), fallback);
       expect(DateTime(2025).orDate(fallback), DateTime(2025));
     });

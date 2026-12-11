@@ -32,27 +32,21 @@ import 'package:gmana/extensions.dart';
 
 ```dart
 5.seconds           // Duration(seconds: 5)
-5.second            // singular alias
-5.sec               // short alias
+1.second            // singular form reads better for 1
 30.minutes          // Duration(minutes: 30)
-30.minute           // singular alias
 2.hours             // Duration(hours: 2)
-1.days              // Duration(days: 1)
+1.day               // Duration(days: 1)
 3.weeks             // Duration(days: 21)
-1.fortnight         // Duration(days: 14)
 500.milliseconds    // Duration(milliseconds: 500)
-500.ms              // same, shorter alias
-500.millis          // same
 100.microseconds
-100.us              // same
-1500.nanoseconds    // Duration(microseconds: 2), rounded
+1.5.hours           // fractions work: Duration(hours: 1, minutes: 30)
 120.framesAt(24)    // Duration(seconds: 5)
 
 // Arithmetic still works
 final eta = 1.hours + 30.minutes + 45.seconds;
 ```
 
-### Arithmetic & clamping (`DurationX`)
+### Arithmetic & clamping (`DurationX`, `ComparableX`)
 
 ```dart
 final d = 90.minutes;
@@ -60,12 +54,14 @@ final d = 90.minutes;
 d * 2                       // Duration(hours: 3)
 d / 3                       // Duration(minutes: 30)
 
-d.clamp(1.hours, 2.hours)   // Duration(hours: 1, minutes: 30)
+// Ordering helpers come from ComparableX, which covers Duration
+d.coerceIn(1.hours, 2.hours) // Duration(hours: 1, minutes: 30)
 d.coerceAtLeast(2.hours)    // Duration(hours: 2)
 d.coerceAtMost(1.hours)     // Duration(hours: 1)
+d.isInRange(1.hours, 2.hours) // true
 
-d.abs                       // always non-negative
-d.isNegative                // false
+d.abs()                     // dart:core — always non-negative
+d.isNegative                // dart:core — false
 d.isPositive                // true
 d.isZero                    // false
 d.sign                      // 1
@@ -73,7 +69,6 @@ d.sign                      // 1
 d.isLongerThan(1.hours)     // true
 d.isShorterThan(2.hours)    // true
 d.isWithin(15.minutes, 1.hours + 10.minutes) // within 15m of 1h10m?
-d.isBetween(1.hours, 2.hours) // true
 ```
 
 ### Rounding
@@ -81,10 +76,9 @@ d.isBetween(1.hours, 2.hours) // true
 ```dart
 final d = Duration(minutes: 7, seconds: 40);
 
-d.roundToSeconds()    // Duration(minutes: 7, seconds: 40) — already whole seconds
-d.roundToMinutes()    // Duration(minutes: 8)
-d.ceilToMinutes()     // Duration(minutes: 8)
-d.floorToMinutes()    // Duration(minutes: 7)
+d.roundTo(1.minutes)  // Duration(minutes: 8)
+d.ceilTo(1.minutes)   // Duration(minutes: 8)
+d.floorTo(1.minutes)  // Duration(minutes: 7)
 
 d.roundTo(5.minutes)  // Duration(minutes: 10)
 d.floorTo(5.minutes)  // Duration(minutes: 5)
@@ -107,10 +101,6 @@ d.inHoursDouble     // 1.395...
 d.inMinutesDouble   // 83.76
 d.inSecondsDouble   // 5025.6
 d.inWeeksDouble     // 0.00993...
-d.totalHours        // same as inHoursDouble
-d.totalDays
-d.totalMinutes
-d.toSeconds()       // fractional seconds including ms
 ```
 
 ### Progress & remaining
@@ -121,7 +111,6 @@ final total = 10.minutes;
 
 elapsed.progressOf(total)              // 0.3
 elapsed.progressOf(total, clampResult: false) // can exceed 1.0
-elapsed.percentOf(total)               // 30.0
 elapsed.remainingIn(total)             // Duration(minutes: 7)
 ```
 
@@ -139,25 +128,18 @@ DurationX.fromFrames(120, fps) // Duration(seconds: 5)
 
 ```dart
 await 2.seconds.delay;                       // Future.delayed
-final result = await 500.ms.delayed(() => 42); // runs callback after delay
+final result = await 500.milliseconds.delayed(() => 42); // runs callback after delay
 ```
 
-### Formatting
+### Formatting (`DurationFormatX`)
 
 ```dart
 final d = Duration(hours: 1, minutes: 2, seconds: 34);
 
-d.toHuman()            // '1h 2m 34s'  — compact parts
-d.toVerboseString()    // '1h 2m 34s'
-d.toVerboseString(includeSeconds: false) // '1h 2m'
-d.toWordString()       // '1 hour 2 minutes 34 seconds'
-d.toHHMMSS()           // '01:02:34' or 'MM:SS' for durations under 1h
 d.toIso8601String()    // 'PT1H2M34S'
-d.toHumanizedString()  // '1:02:34'
-d.toPaddedString()     // '01:02:34'
-d.toRelativeString()   // 'in 1h 2m' / '1h 2m ago'
-
-// Natural language (DurationNaturalLanguageX)
+d.toClockString()      // '01:02:34' ('MM:SS' under an hour)
+d.toClockString(padLeading: false) // '1:02:34'
+d.toRelativeString()   // 'in 1 hour' / '1 hour ago'
 d.toNaturalString()    // '1 hour 2 minutes'
 d.toNaturalString(maxUnits: 3) // '1 hour 2 minutes 34 seconds'
 d.toCompactString()    // '1h 2m'
@@ -178,17 +160,17 @@ d.toApproximateString() // 'about 1 hour'
 int? n;
 n.orZero             // 0
 n.isNullOrZero       // true
-n.orDefault(42)      // 42
+n ?? 42              // plain `??` for any other fallback
 
 // double?
 double? d;
 d.orZero             // 0.0
-d.orDefault(3.14)    // 3.14
+d.orDefaultIfNaN(3.14) // 3.14 when null or NaN
 
 // num?
 num? x;
 x.orZero
-x.orDefault(10)
+x.orDefaultIfZero(10) // 10 when null or zero
 
 // bool?
 bool? b;
@@ -211,9 +193,9 @@ b.isNullOrFalse      // true
 
 // Normalization / lerp
 50.normalized(0, 100)           // 0.5  — maps [0,100] → [0,1]
-50.normalized(0, 100, 0, 255)   // 127.5 — maps [0,100] → [0,255]
-50.normalizedClamped(0, 100)    // 0.5  — same but result clamped to [toMin,toMax]
-50.safeNormalized(0, 0, fallback: 0.5) // 0.5 — source range is zero, no throw
+50.normalized(0, 100, toMin: 0, toMax: 255) // 127.5 — maps [0,100] → [0,255]
+150.normalized(0, 100, clamp: true)         // 1.0  — result clamped to [toMin,toMax]
+50.normalized(0, 0, ifEmptyRange: 0.5)      // 0.5  — source range is zero, no throw
 
 0.3.lerp(10, 20)    // 13.0  — t=0.3 between 10 and 20
 
@@ -254,8 +236,8 @@ b.isNullOrFalse      // true
 ### Angles & powers (`NumX`)
 
 ```dart
-180.toRadians        // 3.14159...
-math.pi.toDegrees    // 180.0
+180.toRadians()        // 3.14159...
+math.pi.toDegrees()    // 180.0
 2.raisedTo(10)       // 1024.0
 16.squareRoot        // 4.0
 (0 / 0).orFinite()   // 0    — swaps NaN/infinity for a fallback
@@ -283,19 +265,19 @@ math.pi.toDegrees    // 180.0
 0.256.toPercentString()           // '26%'
 0.256.toPercentString(decimals: 1) // '25.6%'
 
-3.14159.toFixed(2)                // '3.14'
+3.14159.toStringAsFixed(2)        // '3.14' (dart:core)
 3.10.toTrimmed(2)                 // '3.1'  — trailing zeros dropped
 ```
 
 ### Integer formatting (`IntFormatX`)
 
 ```dart
-1.toOrdinal          // '1st'
-12.toOrdinal         // '12th'
-23.toOrdinal         // '23rd'
+1.toOrdinal()          // '1st'
+12.toOrdinal()         // '12th'
+23.toOrdinal()         // '23rd'
 
-2024.toRoman         // 'MMXXIV'
-1994.toRoman         // 'MCMXCIV'  (valid for 1–3999)
+2024.toRoman()         // 'MMXXIV'
+1994.toRoman()         // 'MCMXCIV'  (valid for 1–3999)
 
 7.toPadded(3)                     // '007'
 (-7).toPadded(3)                  // '-07'
@@ -315,7 +297,7 @@ math.pi.toDegrees    // 180.0
 String? s;
 s.orEmpty            // ''
 s.isBlank            // true  (predicate, see doc/predicates.md)
-s.orNull             // null (coerces blank '' to null)
+s.nullIfBlank        // null (coerces blank '' to null)
 s.mapNotBlank((v) => v.toUpperCase())  // null if blank, else transformed
 ```
 
@@ -328,45 +310,45 @@ Blank and character-class checks such as `isBlank`, `isNotBlank`, and
 '  '.isBlank             // true
 'hello'.isNotBlank       // true
 'A1B2'.isAlphaNumeric    // true
-'  '.orNull              // null
+'  '.nullIfBlank         // null
 ```
 
 ### Case conversion
 
 ```dart
-'hello world'.toTitleCase       // 'Hello World'
-'hello world'.toSentenceCase    // 'Hello world'
-'hello world'.toCamelCase       // 'helloWorld'
-'hello world'.toSnakeCase       // 'hello_world'
-'hello world'.toKebabCase       // 'hello-world'
-'hello world'.toScreamingSnakeCase // 'HELLO_WORLD'
-'helloWorld'.toSnakeCase        // 'hello_world'
-'helloWorld'.toKebabCase        // 'hello-world'
+'hello world'.toTitleCase()       // 'Hello World'
+'hello world'.capitalize()        // 'Hello world'
+'hello world'.toCamelCase()       // 'helloWorld'
+'hello world'.toSnakeCase()       // 'hello_world'
+'hello world'.toKebabCase()       // 'hello-world'
+'hello world'.toScreamingSnakeCase() // 'HELLO_WORLD'
+'helloWorld'.toSnakeCase()        // 'hello_world'
+'helloWorld'.toKebabCase()        // 'hello-world'
 ```
 
 ### Slugs & URL helpers
 
 ```dart
-'Hello World! 2024'.toSlug   // 'hello-world-2024'
-'hello'.toUriOrNull          // null (no scheme)
-'https://example.com'.toUriOrNull  // Uri(...)
+'Hello World! 2024'.toSlug()   // 'hello-world-2024'
+'hello'.toUriOrNull()          // null (no scheme)
+'https://example.com'.toUriOrNull()  // Uri(...)
 ```
 
 ### Parse helpers
 
 ```dart
-'42'.toIntOrNull     // 42
-'abc'.toIntOrNull    // null
-'abc'.toIntOrZero    // 0
-'3.14'.toDoubleOrNull // 3.14
+'42'.toIntOrNull()     // 42
+'abc'.toIntOrNull()    // null
+'abc'.toIntOrZero()    // 0
+'3.14'.toDoubleOrNull() // 3.14
 
-'true'.toBool        // true
-'yes'.toBool         // false  (only 'true' returns true)
+'true'.toBool()        // true
+'yes'.toBool()         // false  (only 'true' returns true)
 
-'{"a":1}'.jsonDecodeOrNull   // {'a': 1}
-'bad json'.jsonDecodeOrNull  // null
+'{"a":1}'.toJsonOrNull()     // {'a': 1}
+'bad json'.toJsonOrNull()    // null
 
-'01:30'.toDurationOrNull     // Duration(minutes: 1, seconds: 30)
+'01:30'.toDurationOrNull()     // Duration(minutes: 1, seconds: 30)
 '1:02:03'.toDuration()       // Duration(hours: 1, minutes: 2, seconds: 3)
 ```
 
@@ -380,7 +362,7 @@ Blank and character-class checks such as `isBlank`, `isNotBlank`, and
 'hello'.wrap('(', ')')                // '(hello)'
 'hello'.wrap('<b>')                   // '<b>hello<b>'
 '--hello--'.trimHyphens()             // 'hello'
-'hello world'.removeWhitespace        // 'helloworld'
+'hello world'.removeWhitespace()        // 'helloworld'
 'héllo'.reversed                      // 'ollèh' (Unicode-safe)
 'hello world'.countOccurrences('l')   // 3
 ' hello '.trim().isLength(3, 10)      // true  (predicate, counts emoji as one)
@@ -403,7 +385,7 @@ Blank and character-class checks such as `isBlank`, `isNotBlank`, and
 'Hello'.equalsIgnoreCase('HELLO')      // true
 'Hello'.startsWithIgnoreCase('HE')     // true
 'Hello'.endsWithIgnoreCase('LO')       // true
-'Hello'.swapCase                       // 'hELLO'
+'Hello'.swapCase()                       // 'hELLO'
 ```
 
 ### Padding & shaping
@@ -414,8 +396,8 @@ Blank and character-class checks such as `isBlank`, `isNotBlank`, and
 'ok'.padCenter(6, '-')                 // '--ok--'
 'a\nb'.indent(2)                       // '  a\n  b'
 'a\nb'.indent(0, prefix: '> ')         // '> a\n> b'
-'  a   b \n c '.normalizeWhitespace    // 'a b c'
-'<p>Hi <b>there</b></p>'.stripHtmlTags // 'Hi there'
+'  a   b \n c '.normalizeWhitespace()    // 'a b c'
+'<p>Hi <b>there</b></p>'.stripHtmlTags() // 'Hi there'
 ```
 
 ### Safe indexing
@@ -430,13 +412,13 @@ Blank and character-class checks such as `isBlank`, `isNotBlank`, and
 ### Encoding & lenient parsing
 
 ```dart
-'hello'.toBase64             // 'aGVsbG8='
-'aGVsbG8='.fromBase64OrNull  // 'hello'
-'not base64!!!'.fromBase64OrNull // null
+'hello'.toBase64()             // 'aGVsbG8='
+'aGVsbG8='.decodeBase64OrNull()  // 'hello'
+'not base64!!!'.decodeBase64OrNull() // null
 
-'YES'.toBoolOrNull           // true   — accepts true/yes/y/on/1
-'off'.toBoolOrNull           // false  — accepts false/no/n/off/0
-'maybe'.toBoolOrNull         // null
+'YES'.toBoolOrNull()           // true   — accepts true/yes/y/on/1
+'off'.toBoolOrNull()           // false  — accepts false/no/n/off/0
+'maybe'.toBoolOrNull()         // null
 ```
 
 ### Fuzzy matching
@@ -481,9 +463,9 @@ predicates: use `isUrl()`, `isUuid()`, `isIP()`, `isMacAddress`,
 'hello'.isLength(3, 10)  // true  (predicate)
 ```
 
-### Date strings (`StringDateX`)
+### Date strings (`StringX`)
 
-Parsing rejects impossible calendar values (`'2024-02-31'.toDateTimeOrNull` is
+Parsing rejects impossible calendar values (`'2024-02-31'.toDateTimeOrNull()` is
 `null`). Comparisons such as `isSameDay`, `isBetween`, and
 `isBetweenInclusive` are [predicates](predicates.md#how-dates-are-parsed) and
 compare in UTC.
@@ -491,13 +473,12 @@ compare in UTC.
 ```dart
 '2024-01-01'.isBetweenInclusive('2024-01-01', '2024-12-31') // true (predicate)
 '2024-03-15'.isSameDay('2024-03-15T12:00:00Z') // true (predicate)
-'2024-03-15'.daysUntil('2024-03-20') // 5
-'2024-03-16'.differenceFrom('2024-03-15') // Duration(days: 1)
-'2024-02-28'.addDays(1)              // '2024-02-29'
-'2024-03-01'.subtractDays(1)         // '2024-02-29'
-'2024-03-15'.toDateTimeOrNull        // DateTime(...)
-'2024-03-15'.toIsoDateString         // '2024-03-15'
-'2024-03-15'.year                    // 2024
+'2024-03-15'.toDateTimeOrNull()        // DateTime(...)
+'2024-03-15T10:30:00'.toIsoDateString() // '2024-03-15'
+
+// Date arithmetic lives on DateTime: parse first, then use DateTimeX
+'2024-02-28'.toDateTimeOrNull()?.add(1.days)          // DateTime(2024, 2, 29)
+'2024-03-15'.toDateTimeOrNull()?.daysUntil(DateTime(2024, 3, 20)) // 5
 ```
 
 ---
@@ -583,24 +564,22 @@ words.groupBy((w) => w[0]);
 [[1, 2], [3, 4], [5]].flattenToList()       // [1, 2, 3, 4, 5]
 ```
 
-### Nullable filtering (`IterableNullableX`)
+### Nullable filtering
 
 ```dart
 final values = ['a', null, 'b', null, 'c'];
 
-values.whereNotNull.toList()   // ['a', 'b', 'c']
-values.compact().toList()      // ['a', 'b', 'c']
-
-values.compactMap((s) => s?.toUpperCase()).toList(); // ['A', 'B', 'C']
+values.nonNulls.toList()       // ['a', 'b', 'c']  (dart:core)
+values.mapNotNull((s) => s?.toUpperCase()).toList(); // ['A', 'B', 'C']
 ```
 
 ### Safe access & predicates (`IterableX`)
 
 ```dart
+// firstOrNull, lastOrNull and elementAtOrNull come from dart:core
 [1, 2, 3].firstOrNull          // 1
-<int>[].firstOrNull            // null
-[1, 2, 3].lastOrNull           // 3
-[1, 2, 3].elementAtOrNull(9)   // null  (negative indices too)
+[1, 2, 3].elementAtOrNull(9)   // null (throws on a negative index)
+[1, 2, 3].getOrNull(-1)        // null — ListX, safe for negative indices too
 
 [1, 2, 3].none((e) => e > 5)      // true
 [1, 2, 3, 4].countWhere((e) => e.isEven) // 2
@@ -853,8 +832,7 @@ map.merge({'b': 20, 'd': 4}, combine: (a, b) => a + b); // {'a': 1, 'b': 22, 'c'
 
 // Nullable values
 final mapWithNulls = <String, int?>{'a': 1, 'b': null};
-mapWithNulls.whereNotNullValues;                    // {'a': 1}
-mapWithNulls.compact();                             // same
+mapWithNulls.nonNullValues;                         // {'a': 1}
 ```
 
 ### Nullable Map helpers (`MapNullableX`)
@@ -977,7 +955,7 @@ DateTime(2024, 3, 8).toRelativeString(clock: DateTime(2024, 3, 5)); // 'in 3 day
 DateTime? maybe;
 maybe.orNow;                  // DateTime.now()
 maybe.orDate(DateTime(2024)); // 2024-01-01
-maybe.toDateStringOrNull;     // null
+maybe.toDateStringOrNull();     // null
 maybe.isSameDayAs(other);     // false when either side is null
 ```
 
@@ -1005,7 +983,7 @@ if (error != null) log(error);
 ```dart
 await future.thenMap((v) => v * 2);   // terser `then` for sync transforms
 await future.tap(print);              // observe, value passes through
-await future.delayedBy(300.ms);       // hold the result back
+await future.delayedBy(300.milliseconds);       // hold the result back
 ```
 
 ### Async iteration (`IterableFutureX`)
@@ -1091,8 +1069,8 @@ date.coerceIn(windowStart, windowEnd);
 date.isInRange(start, end);
 
 // Pick an extreme
-'a'.coerceMax('b');   // 'b'
-'a'.coerceMin('b');   // 'a'
+'a'.coerceAtLeast('b'); // 'b'
+'a'.coerceAtMost('b');  // 'a'
 ```
 
 ---
@@ -1118,8 +1096,6 @@ value.asOrNull<int>() ?? 0;          // safe cast, null on mismatch
 ```dart
 String? name;
 
-name.isNull;                          // true
-name.isNotNull;                       // false
 name.letOrNull((n) => n.length);      // null — transform skipped
 name.alsoNotNull(print);              // side effect skipped, returns null
 name.orElseGet(() => expensive());    // lazy default

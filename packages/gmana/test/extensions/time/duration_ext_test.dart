@@ -4,77 +4,107 @@ import 'package:test/test.dart';
 void main() {
   group('DurationX Extension', () {
     group('Formatting', () {
-      test('toHumanizedString formats correctly', () {
+      test('toClockString without leading padding', () {
         expect(
-          const Duration(hours: 1, minutes: 2, seconds: 34).toHumanizedString(),
+          const Duration(
+            hours: 1,
+            minutes: 2,
+            seconds: 34,
+          ).toClockString(padLeading: false),
           '1:02:34',
         );
         expect(
-          const Duration(minutes: 2, seconds: 5).toHumanizedString(),
+          const Duration(
+            minutes: 2,
+            seconds: 5,
+          ).toClockString(padLeading: false),
           '2:05',
         );
         expect(
-          const Duration(minutes: 65, seconds: 5).toHumanizedString(),
+          const Duration(
+            minutes: 65,
+            seconds: 5,
+          ).toClockString(padLeading: false),
           '1:05:05',
         );
         expect(
-          const Duration(minutes: -2, seconds: -5).toHumanizedString(),
+          const Duration(
+            minutes: -2,
+            seconds: -5,
+          ).toClockString(padLeading: false),
           '-2:05',
         );
       });
 
-      test('toPaddedString formats with full padding', () {
+      test('toClockString pads every field', () {
         expect(
-          const Duration(hours: 1, minutes: 2, seconds: 34).toPaddedString(),
+          const Duration(hours: 1, minutes: 2, seconds: 34).toClockString(),
           '01:02:34',
         );
+        expect(const Duration(minutes: 2, seconds: 5).toClockString(), '02:05');
         expect(
-          const Duration(minutes: 2, seconds: 5).toPaddedString(),
-          '02:05',
-        );
-        expect(
-          const Duration(minutes: -2, seconds: -5).toPaddedString(),
+          const Duration(minutes: -2, seconds: -5).toClockString(),
           '-02:05',
         );
         expect(
-          const Duration(hours: 10, minutes: 0, seconds: 0).toPaddedString(),
+          const Duration(hours: 10, minutes: 0, seconds: 0).toClockString(),
           '10:00:00',
         );
       });
 
-      test('toVerboseString formats concisely', () {
+      test('toCompactString with three units', () {
         expect(
-          const Duration(hours: 1, minutes: 2, seconds: 34).toVerboseString(),
+          const Duration(
+            hours: 1,
+            minutes: 2,
+            seconds: 34,
+          ).toCompactString(maxUnits: 3),
           '1h 2m 34s',
         );
         expect(
-          const Duration(minutes: 2, seconds: 34).toVerboseString(),
+          const Duration(minutes: 2, seconds: 34).toCompactString(maxUnits: 3),
           '2m 34s',
         );
         expect(
-          const Duration(hours: 1).toVerboseString(includeSeconds: false),
+          const Duration(
+            hours: 1,
+          ).toCompactString(maxUnits: 3, includeSeconds: false),
           '1h',
         );
-        expect(const Duration().toVerboseString(), '0s');
-        expect(const Duration().toVerboseString(includeSeconds: false), '0m');
-        expect(const Duration(minutes: -5).toVerboseString(), '-5m');
+        expect(const Duration().toCompactString(maxUnits: 3), '0s');
+        expect(
+          const Duration().toCompactString(maxUnits: 3, includeSeconds: false),
+          '0m',
+        );
+        expect(const Duration(minutes: -5).toCompactString(maxUnits: 3), '-5m');
       });
 
-      test('toWordString formats with full words', () {
+      test('toNaturalString with three units', () {
         expect(
-          const Duration(hours: 1, minutes: 2, seconds: 34).toWordString(),
-          '1 hour, 2 minutes, 34 seconds',
+          const Duration(
+            hours: 1,
+            minutes: 2,
+            seconds: 34,
+          ).toNaturalString(maxUnits: 3),
+          '1 hour 2 minutes 34 seconds',
         );
         expect(
-          const Duration(hours: 2, minutes: 1, seconds: 1).toWordString(),
-          '2 hours, 1 minute, 1 second',
+          const Duration(
+            hours: 2,
+            minutes: 1,
+            seconds: 1,
+          ).toNaturalString(maxUnits: 3),
+          '2 hours 1 minute 1 second',
         );
-        expect(const Duration().toWordString(), '0 seconds');
+        expect(const Duration().toNaturalString(maxUnits: 3), '0 seconds');
         expect(
-          const Duration().toWordString(includeSeconds: false),
+          const Duration().toNaturalString(maxUnits: 3, includeSeconds: false),
           '0 minutes',
         );
-        expect(const Duration(minutes: -5).toWordString(), '-5 minutes');
+        expect(
+          const Duration(minutes: -5).toNaturalString(maxUnits: 3),
+          '-5 minutes',
+        );
       });
 
       test('toRelativeString formats correctly depending on distance', () {
@@ -109,19 +139,6 @@ void main() {
         expect(const Duration(hours: 1) / 3, const Duration(minutes: 20));
       });
 
-      test('abs returns absolute value', () {
-        // DurationX.abs is a getter, but Duration.abs() is a method.
-        // We test the extension getter by explicitly resolving it:
-        expect(
-          DurationX(const Duration(minutes: -5)).abs,
-          const Duration(minutes: 5),
-        );
-        expect(
-          DurationX(const Duration(minutes: 5)).abs,
-          const Duration(minutes: 5),
-        );
-      });
-
       test('predicates isNegative, isZero, isPositive', () {
         expect(const Duration(minutes: -1).isNegative, isTrue);
         expect(const Duration().isZero, isTrue);
@@ -136,10 +153,10 @@ void main() {
         const min = Duration(minutes: 1);
         const max = Duration(hours: 1);
 
-        expect(const Duration(seconds: 30).clamp(min, max), min);
-        expect(const Duration(hours: 2).clamp(min, max), max);
+        expect(const Duration(seconds: 30).coerceIn(min, max), min);
+        expect(const Duration(hours: 2).coerceIn(min, max), max);
         expect(
-          const Duration(minutes: 30).clamp(min, max),
+          const Duration(minutes: 30).coerceIn(min, max),
           const Duration(minutes: 30),
         );
       });
@@ -180,9 +197,9 @@ void main() {
 
       test('total accessors return correct float values', () {
         const d = Duration(hours: 1, minutes: 30);
-        expect(d.totalMinutes, 90.0);
-        expect(d.totalHours, 1.5);
-        expect(const Duration(hours: 36).totalDays, 1.5);
+        expect(d.inMinutesDouble, 90.0);
+        expect(d.inHoursDouble, 1.5);
+        expect(const Duration(hours: 36).inDaysDouble, 1.5);
       });
     });
 
@@ -208,33 +225,30 @@ void main() {
         expect(const Duration(minutes: 13).isWithin(range, base), isFalse);
       });
 
-      test('isBetween checks inclusive and strict ranges', () {
+      test('ComparableX range checks apply to Duration', () {
         const min = Duration(minutes: 1);
         const max = Duration(minutes: 5);
 
-        expect(const Duration(minutes: 1).isBetween(min, max), isTrue);
-        expect(const Duration(minutes: 5).isBetween(min, max), isTrue);
+        expect(const Duration(minutes: 1).isInRange(min, max), isTrue);
+        expect(const Duration(minutes: 5).isInRange(min, max), isTrue);
         expect(
-          const Duration(minutes: 1).isBetween(min, max, inclusive: false),
+          const Duration(minutes: 1).isInRangeExclusive(min, max),
           isFalse,
         );
+        expect(const Duration(minutes: 3).isInRangeExclusive(min, max), isTrue);
         expect(
-          const Duration(minutes: 3).isBetween(min, max, inclusive: false),
-          isTrue,
-        );
-        expect(
-          () => const Duration(minutes: 3).isBetween(max, min),
+          () => const Duration(minutes: 3).coerceIn(max, min),
           throwsArgumentError,
         );
       });
 
-      test('min, max, and sign helpers', () {
+      test('coerce and sign helpers', () {
         expect(
-          const Duration(minutes: 3).min(const Duration(minutes: 5)),
+          const Duration(minutes: 3).coerceAtMost(const Duration(minutes: 5)),
           const Duration(minutes: 3),
         );
         expect(
-          const Duration(minutes: 3).max(const Duration(minutes: 5)),
+          const Duration(minutes: 3).coerceAtLeast(const Duration(minutes: 5)),
           const Duration(minutes: 5),
         );
         expect(const Duration(minutes: -1).sign, -1);
@@ -269,56 +283,45 @@ void main() {
           const Duration(minutes: -15),
         );
       });
-
-      test('percentOf calculates percent values', () {
-        const total = Duration(minutes: 4);
-        expect(const Duration(minutes: 1).percentOf(total), 25.0);
-        expect(const Duration(minutes: 5).percentOf(total), 100.0);
-        expect(
-          const Duration(minutes: 5).percentOf(total, clampResult: false),
-          125.0,
-        );
-        expect(const Duration(minutes: 1).percentOf(Duration.zero), 0.0);
-      });
     });
 
     group('Rounding / truncating', () {
-      test('roundToSeconds rounds to nearest second', () {
+      test('roundTo(1.seconds) rounds to nearest second', () {
         expect(
-          const Duration(milliseconds: 1499).roundToSeconds(),
+          const Duration(milliseconds: 1499).roundTo(1.seconds),
           const Duration(seconds: 1),
         );
         expect(
-          const Duration(milliseconds: 1500).roundToSeconds(),
+          const Duration(milliseconds: 1500).roundTo(1.seconds),
           const Duration(seconds: 2),
         );
       });
 
-      test('roundToMinutes rounds to nearest minute', () {
+      test('roundTo(1.minutes) rounds to nearest minute', () {
         expect(
-          const Duration(seconds: 29).roundToMinutes(),
+          const Duration(seconds: 29).roundTo(1.minutes),
           const Duration(minutes: 0),
         );
         expect(
-          const Duration(seconds: 30).roundToMinutes(),
+          const Duration(seconds: 30).roundTo(1.minutes),
           const Duration(minutes: 1),
         );
       });
 
-      test('floorToMinutes floors consistently', () {
+      test('floorTo(1.minutes) floors consistently', () {
         expect(
-          const Duration(minutes: 1, seconds: 59).floorToMinutes(),
+          const Duration(minutes: 1, seconds: 59).floorTo(1.minutes),
           const Duration(minutes: 1),
         );
       });
 
-      test('ceilToMinutes ceils consistently', () {
+      test('ceilTo(1.minutes) ceils consistently', () {
         expect(
-          const Duration(minutes: 1, seconds: 1).ceilToMinutes(),
+          const Duration(minutes: 1, seconds: 1).ceilTo(1.minutes),
           const Duration(minutes: 2),
         );
         expect(
-          const Duration(minutes: 1, seconds: 0).ceilToMinutes(),
+          const Duration(minutes: 1, seconds: 0).ceilTo(1.minutes),
           const Duration(minutes: 1),
         );
       });
@@ -383,7 +386,7 @@ void main() {
 
     group('Conversion', () {
       test('toSeconds returns float seconds', () {
-        expect(const Duration(milliseconds: 1500).toSeconds(), 1.5);
+        expect(const Duration(milliseconds: 1500).inSecondsDouble, 1.5);
       });
 
       test('toFrames converts to frame count accurately', () {

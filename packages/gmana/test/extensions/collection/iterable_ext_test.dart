@@ -29,10 +29,10 @@ void main() {
       expect([1, 2, 3].where((e) => e > 9).firstOrNull, isNull);
     });
 
-    test('elementAtOrNull returns null instead of throwing', () {
-      expect([1, 2, 3].elementAtOrNull(1), 2);
-      expect([1, 2, 3].elementAtOrNull(5), isNull);
-      expect([1, 2, 3].elementAtOrNull(-1), isNull);
+    test('getOrNull returns null for any out-of-range index', () {
+      expect([1, 2, 3].getOrNull(1), 2);
+      expect([1, 2, 3].getOrNull(5), isNull);
+      expect([1, 2, 3].getOrNull(-1), isNull);
     });
   });
 

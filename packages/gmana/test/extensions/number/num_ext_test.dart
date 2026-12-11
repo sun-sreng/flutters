@@ -8,11 +8,6 @@ void main() {
       expect(5.orZero, equals(5));
     });
 
-    test('orDefault', () {
-      expect((null as int?).orDefault(10), equals(10));
-      expect(5.orDefault(10), equals(5));
-    });
-
     test('isNullOrZero', () {
       expect((null as int?).isNullOrZero, isTrue);
       expect(0.isNullOrZero, isTrue);
@@ -51,22 +46,12 @@ void main() {
       expect(0.orDefaultIfZero(10), equals(10));
       expect(5.orDefaultIfZero(10), equals(5));
     });
-
-    test('mapNotNull', () {
-      expect((null as int?).mapNotNull((value) => value * 2), isNull);
-      expect(5.mapNotNull((value) => value * 2), equals(10));
-    });
   });
 
   group('DoubleNullableX', () {
     test('orZero', () {
       expect((null as double?).orZero, equals(0.0));
       expect(5.5.orZero, equals(5.5));
-    });
-
-    test('orDefault', () {
-      expect((null as double?).orDefault(10.5), equals(10.5));
-      expect(5.5.orDefault(10.5), equals(5.5));
     });
 
     test('isNullOrZero', () {
@@ -115,11 +100,6 @@ void main() {
       expect(double.negativeInfinity.orDefaultIfNotFinite(10.5), equals(10.5));
       expect(5.5.orDefaultIfNotFinite(10.5), equals(5.5));
     });
-
-    test('mapNotNull', () {
-      expect((null as double?).mapNotNull((value) => value.round()), isNull);
-      expect(5.5.mapNotNull((value) => value.round()), equals(6));
-    });
   });
 
   group('NumNullableX', () {
@@ -127,12 +107,6 @@ void main() {
       expect((null as num?).orZero, equals(0));
       expect(5.orZero, equals(5));
       expect(5.5.orZero, equals(5.5));
-    });
-
-    test('orDefault', () {
-      expect((null as num?).orDefault(10), equals(10));
-      expect(5.orDefault(10), equals(5));
-      expect(5.5.orDefault(10), equals(5.5));
     });
 
     test('isNullOrZero', () {
@@ -205,12 +179,6 @@ void main() {
       expect(5.orDefaultIfZero(10), equals(5));
       expect(5.5.orDefaultIfZero(10), equals(5.5));
     });
-
-    test('mapNotNull', () {
-      expect((null as num?).mapNotNull((value) => value.toDouble()), isNull);
-      expect(5.mapNotNull((value) => value * 2), equals(10));
-      expect(5.5.mapNotNull((value) => value * 2), equals(11.0));
-    });
   });
 
   group('BoolNullableX', () {
@@ -246,13 +214,6 @@ void main() {
       expect((null as bool?).isFalse, isFalse);
       expect(true.isFalse, isFalse);
       expect(false.isFalse, isTrue);
-    });
-
-    test('orDefault', () {
-      expect((null as bool?).orDefault(fallback: true), isTrue);
-      expect((null as bool?).orDefault(fallback: false), isFalse);
-      expect(true.orDefault(fallback: false), isTrue);
-      expect(false.orDefault(fallback: true), isFalse);
     });
 
     test('fold', () {
@@ -342,13 +303,13 @@ void main() {
       expect(5.isBetween(6, 10), isFalse);
     });
 
-    test('isDivisibleBy / isMultipleOf', () {
+    test('isDivisibleBy', () {
       expect(10.isDivisibleBy(5), isTrue);
       expect(10.isDivisibleBy(3), isFalse);
-      expect(10.isMultipleOf(5), isTrue);
-      expect(10.isMultipleOf(3), isFalse);
+      expect(10.isDivisibleBy(5), isTrue);
+      expect(10.isDivisibleBy(3), isFalse);
       expect(() => 10.isDivisibleBy(0), throwsArgumentError);
-      expect(() => 10.isMultipleOf(0), throwsArgumentError);
+      expect(() => 10.isDivisibleBy(0), throwsArgumentError);
     });
 
     test('clampInt', () {
@@ -431,14 +392,15 @@ void main() {
       expect(() => 25.ceilToMultiple(0), throwsArgumentError);
     });
 
-    test('normalized / normalizedClamped / safeNormalized', () {
+    test('normalized with clamp and ifEmptyRange', () {
       expect(5.normalized(0, 10), equals(0.5));
       expect(15.normalized(0, 10), equals(1.5));
-      expect(15.normalizedClamped(0, 10), equals(1.0));
-      expect((-5).normalizedClamped(0, 10), equals(0.0));
+      expect(15.normalized(0, 10, clamp: true), equals(1.0));
+      expect((-5).normalized(0, 10, clamp: true), equals(0.0));
+      expect(5.normalized(0, 10, toMin: 0, toMax: 100), equals(50.0));
       expect(() => 5.normalized(10, 10), throwsArgumentError);
 
-      expect(5.safeNormalized(10, 10, fallback: 0.5), equals(0.5));
+      expect(5.normalized(10, 10, ifEmptyRange: 0.5), equals(0.5));
     });
 
     test('isZero / isNotZero', () {
@@ -481,22 +443,21 @@ void main() {
       expect(() => 10.isCloseTo(10, tolerance: -0.1), throwsArgumentError);
     });
 
-    test('percentageOf / safePercentageOf', () {
+    test('percentageOf with ifZero', () {
       expect(25.percentageOf(100), equals(25.0));
       expect(1.percentageOf(4), equals(25.0));
       expect(() => 25.percentageOf(0), throwsArgumentError);
 
-      expect(25.safePercentageOf(100), equals(25.0));
-      expect(25.safePercentageOf(0), equals(0.0));
-      expect(25.safePercentageOf(0, fallback: -1), equals(-1.0));
+      expect(25.percentageOf(0, ifZero: 0), equals(0.0));
+      expect(25.percentageOf(0, ifZero: -1), equals(-1.0));
     });
 
-    test('clampNum', () {
-      expect(5.clampNum(1, 10), equals(5));
-      expect((-5).clampNum(1, 10), equals(1));
-      expect(15.clampNum(1, 10), equals(10));
-      expect(5.5.clampNum(1.5, 5.0), equals(5.0));
-      expect(() => 5.clampNum(10, 1), throwsArgumentError);
+    test('clamp (dart:core)', () {
+      expect(5.clamp(1, 10), equals(5));
+      expect((-5).clamp(1, 10), equals(1));
+      expect(15.clamp(1, 10), equals(10));
+      expect(5.5.clamp(1.5, 5.0), equals(5.0));
+      expect(() => 5.clamp(10, 1), throwsArgumentError);
     });
 
     test('isWholeNumber', () {

@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import '../../core/iso_date.dart';
+import '../time/date_time_ext.dart';
+
 final RegExp _camelBoundaryRegExp = RegExp(r'([a-z])([A-Z])');
 final RegExp _slugHyphenRegExp = RegExp(r'-+');
 final RegExp _slugUnsafeRegExp = RegExp(r'[^a-z0-9\-]');
@@ -14,11 +17,12 @@ extension StringNullableX on String? {
   String get orEmpty => this ?? '';
 
   /// Coerces blank strings to `null`. Also applies to non-null strings.
-  String? get orNull => (this == null || this!.trim().isEmpty) ? null : this;
+  String? get nullIfBlank =>
+      (this == null || this!.trim().isEmpty) ? null : this;
 
   /// Applies [transform] only if non-null and non-blank.
   String? mapNotBlank(String Function(String) transform) {
-    final s = orNull;
+    final s = nullIfBlank;
     return s != null ? transform(s) : null;
   }
 
@@ -27,7 +31,7 @@ extension StringNullableX on String? {
   /// ```dart
   /// nickname.ifBlank('Anonymous')
   /// ```
-  String ifBlank(String fallback) => orNull ?? fallback;
+  String ifBlank(String fallback) => nullIfBlank ?? fallback;
 
   /// Returns this string unless it is null or empty, in which case [fallback].
   ///
@@ -38,8 +42,24 @@ extension StringNullableX on String? {
 
 /// Main extension on String providing comprehensive conversion and formatting tools.
 extension StringX on String {
+  /// Parses this ISO 8601 string into a [DateTime].
+  ///
+  /// Throws [FormatException] when the string is not a valid ISO date/time.
+  DateTime toDateTime() =>
+      toDateTimeOrNull() ?? (throw FormatException('Invalid date: "$this"'));
+
+  /// Parses this ISO 8601 string into a [DateTime], returning `null` on failure.
+  ///
+  /// Impossible calendar values are rejected, so `2024-02-31` returns `null`
+  /// instead of rolling into March. The result is UTC when the string has a
+  /// zone designator and local otherwise.
+  DateTime? toDateTimeOrNull() => tryParseIsoDateTime(this);
+
+  /// Reformats this ISO date/time as `yyyy-MM-dd`, or `null` when invalid.
+  String? toIsoDateString() => toDateTimeOrNull()?.toDateString();
+
   /// Decodes JSON, returns `null` on failure instead of throwing.
-  dynamic get jsonDecodeOrNull {
+  dynamic toJsonOrNull() {
     try {
       return jsonDecode(this);
     } catch (_) {
@@ -55,30 +75,30 @@ extension StringX on String {
   }
 
   /// Removes all whitespace, including internal.
-  String get removeWhitespace => replaceAll(_whitespaceRegExp, '');
+  String removeWhitespace() => replaceAll(_whitespaceRegExp, '');
 
   /// Reverses the string (Unicode-safe via runes).
   String get reversed => String.fromCharCodes(runes.toList().reversed);
 
   /// Parses string as boolean (`'true'` evaluates to `true`, else `false`).
-  bool get toBool => trim().toLowerCase() == 'true';
+  bool toBool() => trim().toLowerCase() == 'true';
 
   /// `'Hello World'` -> `'helloWorld'`
-  String get toCamelCase {
+  String toCamelCase() {
     final words = _words;
     if (words.isEmpty) return this;
     return words.first.toLowerCase() +
-        words.skip(1).map((w) => w.toSentenceCase).join();
+        words.skip(1).map((w) => w.capitalize()).join();
   }
 
   /// Parses to [double], returns `null` on failure.
-  double? get toDoubleOrNull => double.tryParse(this);
+  double? toDoubleOrNull() => double.tryParse(this);
 
   /// Parses to [double], returns `0.0` on failure.
-  double get toDoubleOrZero => double.tryParse(this) ?? 0.0;
+  double toDoubleOrZero() => double.tryParse(this) ?? 0.0;
 
   /// Parses `"SS"`, `"MM:SS"`, or `"HH:MM:SS"` into a [Duration], returns null on failure.
-  Duration? get toDurationOrNull {
+  Duration? toDurationOrNull() {
     try {
       return toDuration();
     } on FormatException {
@@ -87,26 +107,20 @@ extension StringX on String {
   }
 
   /// Parses to [int], returns `null` on failure.
-  int? get toIntOrNull => int.tryParse(this);
+  int? toIntOrNull() => int.tryParse(this);
 
   /// Parses to [int], returns `0` on failure.
-  int get toIntOrZero => int.tryParse(this) ?? 0;
+  int toIntOrZero() => int.tryParse(this) ?? 0;
 
   /// `'Hello World'` / `'helloWorld'` -> `'hello-world'`
-  String get toKebabCase => _words.map((w) => w.toLowerCase()).join('-');
+  String toKebabCase() => _words.map((w) => w.toLowerCase()).join('-');
 
   /// `'hello world'` -> `'HELLO_WORLD'`
-  String get toScreamingSnakeCase => toSnakeCase.toUpperCase();
-
-  /// Capitalizes only the first character.
-  String get toSentenceCase {
-    if (isEmpty) return this;
-    return this[0].toUpperCase() + substring(1);
-  }
+  String toScreamingSnakeCase() => toSnakeCase().toUpperCase();
 
   /// URL-safe slug: lowercased, spaces->hyphens, non-alphanumeric stripped.
   /// `'Hello World! 2024'` -> `'hello-world-2024'`
-  String get toSlug =>
+  String toSlug() =>
       toLowerCase()
           .replaceAll(_whitespaceRegExp, '-')
           .replaceAll(_slugUnsafeRegExp, '')
@@ -114,30 +128,30 @@ extension StringX on String {
           .trimHyphens();
 
   /// `'Hello World'` / `'helloWorld'` -> `'hello_world'`
-  String get toSnakeCase => _words.map((w) => w.toLowerCase()).join('_');
+  String toSnakeCase() => _words.map((w) => w.toLowerCase()).join('_');
 
   /// Capitalizes the first letter of each whitespace-delimited word.
-  String get toTitleCase => trim()
+  String toTitleCase() => trim()
       .split(_whitespaceRegExp)
       .where((w) => w.isNotEmpty)
-      .map((w) => w.toSentenceCase)
+      .map((w) => w.capitalize())
       .join(' ');
 
   /// `'hello world'` -> `'HelloWorld'`
-  String get toPascalCase => _words.map((w) => w.toSentenceCase).join();
+  String toPascalCase() => _words.map((w) => w.capitalize()).join();
 
   /// `'hello world'` -> `'hello.world'`
-  String get toDotCase => _words.map((w) => w.toLowerCase()).join('.');
+  String toDotCase() => _words.map((w) => w.toLowerCase()).join('.');
 
   /// Capitalizes only the first character.
-  String get capitalize {
+  String capitalize() {
     if (isEmpty) return this;
     return this[0].toUpperCase() + substring(1);
   }
 
   /// Parses JSON and returns `Map<String, dynamic>` or `null` if invalid or not a Map.
-  Map<String, dynamic>? get toJsonMapOrNull {
-    final decoded = jsonDecodeOrNull;
+  Map<String, dynamic>? toJsonMapOrNull() {
+    final decoded = toJsonOrNull();
     return decoded is Map<String, dynamic> ? decoded : null;
   }
 
@@ -186,7 +200,7 @@ extension StringX on String {
   }
 
   /// Parses string to [Uri], returns `null` on failure.
-  Uri? get toUriOrNull => Uri.tryParse(this);
+  Uri? toUriOrNull() => Uri.tryParse(this);
 
   /// Splits on whitespace, underscores, hyphens, and camelCase boundaries.
   List<String> get _words =>
@@ -358,9 +372,9 @@ extension StringX on String {
   /// Swaps the case of every character.
   ///
   /// ```dart
-  /// 'Hello'.swapCase; // 'hELLO'
+  /// 'Hello'.swapCase(); // 'hELLO'
   /// ```
-  String get swapCase =>
+  String swapCase() =>
       split('').map((c) {
         final upper = c.toUpperCase();
         return c == upper ? c.toLowerCase() : upper;
@@ -415,15 +429,15 @@ extension StringX on String {
   /// Collapses internal whitespace runs to a single space and trims the ends.
   ///
   /// ```dart
-  /// '  a   b \n c '.normalizeWhitespace; // 'a b c'
+  /// '  a   b \n c '.normalizeWhitespace(); // 'a b c'
   /// ```
-  String get normalizeWhitespace => trim().replaceAll(_whitespaceRegExp, ' ');
+  String normalizeWhitespace() => trim().replaceAll(_whitespaceRegExp, ' ');
 
   /// Removes anything that looks like an HTML/XML tag.
   ///
   /// This is a display helper, not a sanitizer — never trust the result as
   /// safe markup.
-  String get stripHtmlTags => replaceAll(_htmlTagRegExp, '');
+  String stripHtmlTags() => replaceAll(_htmlTagRegExp, '');
 
   // --- Safe indexing ---
 
@@ -447,11 +461,11 @@ extension StringX on String {
   // --- Encoding and parsing ---
 
   /// UTF-8 Base64 encoding of this string.
-  String get toBase64 => base64Encode(utf8.encode(this));
+  String toBase64() => base64Encode(utf8.encode(this));
 
   /// Decodes Base64 (standard or URL-safe) back to a UTF-8 string,
   /// returning `null` when the input is not valid Base64 text.
-  String? get fromBase64OrNull {
+  String? decodeBase64OrNull() {
     try {
       final normalized = base64.normalize(
         trim().replaceAll('-', '+').replaceAll('_', '/'),
@@ -467,7 +481,7 @@ extension StringX on String {
   ///
   /// Accepts `true/false`, `yes/no`, `y/n`, `on/off`, and `1/0`,
   /// case-insensitively.
-  bool? get toBoolOrNull => switch (trim().toLowerCase()) {
+  bool? toBoolOrNull() => switch (trim().toLowerCase()) {
     'true' || 'yes' || 'y' || 'on' || '1' => true,
     'false' || 'no' || 'n' || 'off' || '0' => false,
     _ => null,

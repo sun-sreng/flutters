@@ -339,7 +339,7 @@ extension DateTimeNullableX on DateTime? {
   }
 
   /// `yyyy-MM-dd`, or `null` when this date is null.
-  String? get toDateStringOrNull => this?.toDateString();
+  String? toDateStringOrNull() => this?.toDateString();
 
   /// Returns this date, or [fallback] when null.
   DateTime orDate(DateTime fallback) => this ?? fallback;

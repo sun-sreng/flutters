@@ -45,7 +45,7 @@ username('ab');          // false — too short
 username('has spaces');  // false
 ```
 
-### The combinators
+### The combinator
 
 ```dart
 Predicates.all([a, b])      // every one passes; short-circuits, empty = true
@@ -278,7 +278,7 @@ reading without a zone is a local one. Every predicate then compares in UTC.
 
 Impossible calendar values are rejected rather than rolled over the way
 `DateTime.tryParse` does: `2024-02-31`, `2024-13-01`, and `2023-02-29` all
-parse to `null`. `StringDateX.toDateTimeOrNull` uses the same parser, but
+parse to `null`. `StringX.toDateTimeOrNull()` uses the same parser, but
 returns the local `DateTime` for a string without a zone instead of converting
 it to UTC.
 
@@ -360,4 +360,3 @@ isInRange('5', 1, 10)     // true
 isPrime(29)               // true  — integer input
 isPrimeString('29')       // true  — string input
 ```
-

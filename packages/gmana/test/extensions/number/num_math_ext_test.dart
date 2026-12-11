@@ -48,7 +48,7 @@ void main() {
 
   group('NumX angles and powers', () {
     test('toRadians and toDegrees round-trip', () {
-      expect(180.toRadians, closeTo(math.pi, 1e-12));
+      expect(180.toRadians(), closeTo(math.pi, 1e-12));
     });
 
     test('raisedTo', () {

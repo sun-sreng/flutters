@@ -26,7 +26,7 @@ const List<int> _daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /// a zone designator, local otherwise. Surrounding whitespace is ignored.
 ///
 /// This is the one date-string parser in the package: the date predicates and
-/// `StringDateX` both build on it.
+/// `StringX.toDateTimeOrNull` both build on it.
 @internal
 DateTime? tryParseIsoDateTime(String input) {
   final trimmed = input.trim();

@@ -45,10 +45,9 @@ void main() {
       });
     });
 
-    test('whereNotNullValues / compact removes null values', () {
+    test('nonNullValues removes null values', () {
       final map = <String, int?>{'a': 1, 'b': null, 'c': 3};
-      expect(map.whereNotNullValues, {'a': 1, 'c': 3});
-      expect(map.compact(), {'a': 1, 'c': 3});
+      expect(map.nonNullValues, {'a': 1, 'c': 3});
     });
   });
 

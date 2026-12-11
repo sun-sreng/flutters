@@ -3,27 +3,6 @@ import 'package:gmana/extensions.dart';
 
 void main() {
   group('List/Iterable Extensions', () {
-    group('IterableNullableX (Null-safety utilities)', () {
-      test('whereNotNull filters out null values', () {
-        final list = [1, null, 2, null, 3];
-        expect(list.whereNotNull.toList(), [1, 2, 3]);
-      });
-
-      test('compact removes nulls (shorthand)', () {
-        final list = ['a', null, 'b'];
-        expect(list.compact().toList(), ['a', 'b']);
-      });
-
-      test('compactMap transforms and filters out null results', () {
-        final list = [1, 2, null, 3, 4];
-        final result = list.compactMap(
-          (e) => (e != null && e.isEven) ? 'even' : null,
-        );
-
-        expect(result.toList(), ['even', 'even']);
-      });
-    });
-
     group('IterableOfIterablesX (Flattening nested iterables)', () {
       test('flatten converts nested iterables to a single level', () {
         final nested = [

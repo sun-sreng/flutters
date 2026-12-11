@@ -4,45 +4,45 @@ import 'package:test/test.dart';
 void main() {
   group('StringX Parsing', () {
     test('toDoubleOrNull', () {
-      expect('1.5'.toDoubleOrNull, equals(1.5));
-      expect('abc'.toDoubleOrNull, isNull);
+      expect('1.5'.toDoubleOrNull(), equals(1.5));
+      expect('abc'.toDoubleOrNull(), isNull);
     });
 
     test('toDoubleOrZero', () {
-      expect('1.5'.toDoubleOrZero, equals(1.5));
-      expect('abc'.toDoubleOrZero, equals(0.0));
+      expect('1.5'.toDoubleOrZero(), equals(1.5));
+      expect('abc'.toDoubleOrZero(), equals(0.0));
     });
 
     test('toIntOrNull', () {
-      expect('15'.toIntOrNull, equals(15));
-      expect('1.5'.toIntOrNull, isNull);
-      expect('abc'.toIntOrNull, isNull);
+      expect('15'.toIntOrNull(), equals(15));
+      expect('1.5'.toIntOrNull(), isNull);
+      expect('abc'.toIntOrNull(), isNull);
     });
 
     test('toIntOrZero', () {
-      expect('15'.toIntOrZero, equals(15));
-      expect('1.5'.toIntOrZero, equals(0));
-      expect('abc'.toIntOrZero, equals(0));
+      expect('15'.toIntOrZero(), equals(15));
+      expect('1.5'.toIntOrZero(), equals(0));
+      expect('abc'.toIntOrZero(), equals(0));
     });
 
     test('toBool', () {
-      expect('true'.toBool, isTrue);
-      expect(' TRUE '.toBool, isTrue);
-      expect('false'.toBool, isFalse);
-      expect('abc'.toBool, isFalse);
+      expect('true'.toBool(), isTrue);
+      expect(' TRUE '.toBool(), isTrue);
+      expect('false'.toBool(), isFalse);
+      expect('abc'.toBool(), isFalse);
     });
 
     test('toUriOrNull', () {
       expect(
-        'https://google.com'.toUriOrNull,
+        'https://google.com'.toUriOrNull(),
         equals(Uri.parse('https://google.com')),
       );
-      expect('http://[::1]'.toUriOrNull, equals(Uri.parse('http://[::1]')));
+      expect('http://[::1]'.toUriOrNull(), equals(Uri.parse('http://[::1]')));
     });
 
-    test('jsonDecodeOrNull', () {
-      expect('{"a": 1}'.jsonDecodeOrNull, equals({'a': 1}));
-      expect('invalid json'.jsonDecodeOrNull, isNull);
+    test('toJsonOrNull', () {
+      expect('{"a": 1}'.toJsonOrNull(), equals({'a': 1}));
+      expect('invalid json'.toJsonOrNull(), isNull);
     });
   });
 
@@ -68,66 +68,66 @@ void main() {
 
     test('toDurationOrNull', () {
       expect(
-        '05:09'.toDurationOrNull,
+        '05:09'.toDurationOrNull(),
         equals(const Duration(minutes: 5, seconds: 9)),
       );
-      expect('abc'.toDurationOrNull, isNull);
-      expect('70'.toDurationOrNull, isNull);
+      expect('abc'.toDurationOrNull(), isNull);
+      expect('70'.toDurationOrNull(), isNull);
     });
   });
 
   group('StringX Case Formatting', () {
-    test('toSentenceCase', () {
-      expect('hello'.toSentenceCase, equals('Hello'));
-      expect('Hello'.toSentenceCase, equals('Hello'));
-      expect(''.toSentenceCase, equals(''));
+    test('capitalize', () {
+      expect('hello'.capitalize(), equals('Hello'));
+      expect('Hello'.capitalize(), equals('Hello'));
+      expect(''.capitalize(), equals(''));
     });
 
     test('toTitleCase', () {
-      expect('hello world'.toTitleCase, equals('Hello World'));
-      expect(' hello  world '.toTitleCase, equals('Hello World'));
+      expect('hello world'.toTitleCase(), equals('Hello World'));
+      expect(' hello  world '.toTitleCase(), equals('Hello World'));
     });
 
     test('toCamelCase', () {
-      expect('Hello World'.toCamelCase, equals('helloWorld'));
-      expect('hello_world'.toCamelCase, equals('helloWorld'));
-      expect('hello-world'.toCamelCase, equals('helloWorld'));
+      expect('Hello World'.toCamelCase(), equals('helloWorld'));
+      expect('hello_world'.toCamelCase(), equals('helloWorld'));
+      expect('hello-world'.toCamelCase(), equals('helloWorld'));
     });
 
     test('toSnakeCase', () {
-      expect('Hello World'.toSnakeCase, equals('hello_world'));
-      expect('helloWorld'.toSnakeCase, equals('hello_world'));
+      expect('Hello World'.toSnakeCase(), equals('hello_world'));
+      expect('helloWorld'.toSnakeCase(), equals('hello_world'));
     });
 
     test('toKebabCase', () {
-      expect('Hello World'.toKebabCase, equals('hello-world'));
-      expect('helloWorld'.toKebabCase, equals('hello-world'));
+      expect('Hello World'.toKebabCase(), equals('hello-world'));
+      expect('helloWorld'.toKebabCase(), equals('hello-world'));
     });
 
     test('toScreamingSnakeCase', () {
-      expect('hello world'.toScreamingSnakeCase, equals('HELLO_WORLD'));
-      expect('helloWorld'.toScreamingSnakeCase, equals('HELLO_WORLD'));
+      expect('hello world'.toScreamingSnakeCase(), equals('HELLO_WORLD'));
+      expect('helloWorld'.toScreamingSnakeCase(), equals('HELLO_WORLD'));
     });
 
     test('toPascalCase', () {
-      expect('hello world'.toPascalCase, equals('HelloWorld'));
-      expect('hello_world'.toPascalCase, equals('HelloWorld'));
+      expect('hello world'.toPascalCase(), equals('HelloWorld'));
+      expect('hello_world'.toPascalCase(), equals('HelloWorld'));
     });
 
     test('toDotCase', () {
-      expect('hello world'.toDotCase, equals('hello.world'));
-      expect('helloWorld'.toDotCase, equals('hello.world'));
+      expect('hello world'.toDotCase(), equals('hello.world'));
+      expect('helloWorld'.toDotCase(), equals('hello.world'));
     });
 
     test('capitalize', () {
-      expect('hello world'.capitalize, equals('Hello world'));
-      expect(''.capitalize, equals(''));
+      expect('hello world'.capitalize(), equals('Hello world'));
+      expect(''.capitalize(), equals(''));
     });
 
     test('toJsonMapOrNull', () {
-      expect('{"a": 1}'.toJsonMapOrNull, equals({'a': 1}));
-      expect('[1, 2, 3]'.toJsonMapOrNull, isNull);
-      expect('invalid'.toJsonMapOrNull, isNull);
+      expect('{"a": 1}'.toJsonMapOrNull(), equals({'a': 1}));
+      expect('[1, 2, 3]'.toJsonMapOrNull(), isNull);
+      expect('invalid'.toJsonMapOrNull(), isNull);
     });
 
     test('removePrefix and removeSuffix', () {
@@ -156,9 +156,9 @@ void main() {
 
   group('StringX Slug', () {
     test('toSlug', () {
-      expect('Hello World! 2024'.toSlug, equals('hello-world-2024'));
-      expect('  Some   Text--Here  '.toSlug, equals('some-text-here'));
-      expect('---Already---Slug---'.toSlug, equals('already-slug'));
+      expect('Hello World! 2024'.toSlug(), equals('hello-world-2024'));
+      expect('  Some   Text--Here  '.toSlug(), equals('some-text-here'));
+      expect('---Already---Slug---'.toSlug(), equals('already-slug'));
     });
   });
 
@@ -182,8 +182,8 @@ void main() {
 
   group('StringX Whitespace / Blank', () {
     test('blankToNull', () {
-      expect('   '.orNull, isNull);
-      expect('a'.orNull, equals('a'));
+      expect('   '.nullIfBlank, isNull);
+      expect('a'.nullIfBlank, equals('a'));
     });
   });
 
@@ -208,8 +208,8 @@ void main() {
     });
 
     test('removeWhitespace', () {
-      expect(' a b  c '.removeWhitespace, equals('abc'));
-      expect('\n a \t b \r'.removeWhitespace, equals('ab'));
+      expect(' a b  c '.removeWhitespace(), equals('abc'));
+      expect('\n a \t b \r'.removeWhitespace(), equals('ab'));
     });
 
     test('countOccurrences', () {
@@ -236,11 +236,11 @@ void main() {
       expect('a'.orEmpty, equals('a'));
     });
 
-    test('orNull', () {
-      expect((null as String?).orNull, isNull);
-      expect(''.orNull, isNull);
-      expect(' '.orNull, isNull);
-      expect('a'.orNull, equals('a'));
+    test('nullIfBlank', () {
+      expect((null as String?).nullIfBlank, isNull);
+      expect(''.nullIfBlank, isNull);
+      expect(' '.nullIfBlank, isNull);
+      expect('a'.nullIfBlank, equals('a'));
     });
 
     test('mapNotBlank', () {

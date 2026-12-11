@@ -18,17 +18,10 @@ extension DoubleNullableX on double? {
   /// Returns the value or `0.0` if null.
   double get orZero => this ?? 0.0;
 
-  /// Returns the value or [fallback] if null.
-  double orDefault(double fallback) => this ?? fallback;
-
   /// Returns the value or [fallback] if null or `NaN`.
   double orDefaultIfNaN(double fallback) => isNullOrNaN ? fallback : this!;
 
   /// Returns the value or [fallback] if null, infinite, or `NaN`.
   double orDefaultIfNotFinite(double fallback) =>
       isNullOrNotFinite ? fallback : this!;
-
-  /// Applies [transform] only when the value is non-null.
-  R? mapNotNull<R>(R Function(double value) transform) =>
-      this == null ? null : transform(this!);
 }

@@ -5,24 +5,22 @@ Future<void> main() async {
   final duration = 5.seconds + 30.minutes;
 
   print('Duration');
-  print('  human: ${duration.toHuman()}');
-  // human: 30m 5s
   print('  compact: ${duration.toCompactString()}');
   // compact: 30m 5s
-  print('  clock: ${duration.toHHMMSS()}');
+  print('  clock: ${duration.toClockString()}');
   // clock: 30:05
 
   print('\nString');
-  print('  title: ${'hello world'.toTitleCase}');
+  print('  title: ${'hello world'.toTitleCase()}');
   // title: Hello World
-  print('  slug: ${'Hello World! 2026'.toSlug}');
+  print('  slug: ${'Hello World! 2026'.toSlug()}');
   // slug: hello-world-2026
-  print('  duration: ${'01:15'.toDuration().toVerboseString()}');
+  print('  duration: ${'01:15'.toDuration().toCompactString()}');
   // duration: 1m 15s
 
   print('  initials: ${'ada lovelace'.initials()}');
   // initials: AL
-  print('  similarity: ${'colour'.similarityTo('color').toFixed(2)}');
+  print('  similarity: ${'colour'.similarityTo('color').toStringAsFixed(2)}');
   // similarity: 0.83
 
   print('\nNumber');
@@ -38,7 +36,7 @@ Future<void> main() async {
   // bytes: 1.5 MiB
   print('  money: ${1234.5.toCurrency()}');
   // money: $1,234.50
-  print('  ordinal: ${23.toOrdinal}, roman: ${2026.toRoman}');
+  print('  ordinal: ${23.toOrdinal()}, roman: ${2026.toRoman()}');
   // ordinal: 23rd, roman: MMXXVI
 
   final scores = [9, 4, 7, 10, 4, 8];
@@ -72,7 +70,7 @@ Future<void> main() async {
   print('\nList');
   print('  flattened: ${nested.flattenToList()}');
   // flattened: [dart, extensions, streams, validation]
-  print('  compact: ${['A', null, 'B'].whereNotNull.toList()}');
+  print('  compact: ${['A', null, 'B'].nonNulls.toList()}');
   // compact: [A, B]
   print('  rotated: ${scores.rotated(2)}');
   // rotated: [7, 10, 4, 8, 9, 4]
@@ -123,7 +121,7 @@ Future<void> main() async {
   print('  lengths: $fetched');
   // lengths: [1, 2, 3]
   print(
-    '  timed out: ${await Future.delayed(50.ms, () => 1).timeoutOrNull(5.ms)}',
+    '  timed out: ${await Future.delayed(50.milliseconds, () => 1).timeoutOrNull(5.milliseconds)}',
   );
   // timed out: null
 

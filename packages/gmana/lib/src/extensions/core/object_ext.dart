@@ -49,12 +49,6 @@ extension ScopeFunctionsX<T extends Object> on T {
 
 /// Null-aware helpers available on any nullable value.
 extension ObjectNullableX<T extends Object> on T? {
-  /// Whether this value is `null`.
-  bool get isNull => this == null;
-
-  /// Whether this value is not `null`.
-  bool get isNotNull => this != null;
-
   /// Applies [transform] only when this value is non-null.
   ///
   /// ```dart

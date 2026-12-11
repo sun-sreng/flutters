@@ -13,17 +13,17 @@ void main() {
   });
 
   group('DurationX', () {
-    test('toHuman formats short durations', () {
-      expect(const Duration(seconds: 5).toHuman(), equals('5.0s'));
+    test('toCompactString formats short durations', () {
+      expect(const Duration(seconds: 5).toCompactString(), equals('5s'));
     });
 
     test('isZero returns true for zero duration', () {
       expect(DurationX(Duration.zero).isZero, isTrue);
     });
 
-    test('toHHMMSS formats correctly', () {
+    test('toClockString formats correctly', () {
       expect(
-        const Duration(hours: 1, minutes: 2, seconds: 3).toHHMMSS(),
+        const Duration(hours: 1, minutes: 2, seconds: 3).toClockString(),
         equals('01:02:03'),
       );
     });
@@ -53,11 +53,11 @@ void main() {
 
   group('StringX', () {
     test('toTitleCase capitalizes words', () {
-      expect('hello world'.toTitleCase, equals('Hello World'));
+      expect('hello world'.toTitleCase(), equals('Hello World'));
     });
 
     test('toSnakeCase converts correctly', () {
-      expect('helloWorld'.toSnakeCase, equals('hello_world'));
+      expect('helloWorld'.toSnakeCase(), equals('hello_world'));
     });
   });
 

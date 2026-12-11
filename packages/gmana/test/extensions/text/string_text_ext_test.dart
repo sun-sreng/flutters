@@ -47,8 +47,8 @@ void main() {
     });
 
     test('swapCase flips every letter', () {
-      expect('Hello'.swapCase, 'hELLO');
-      expect('a1B'.swapCase, 'A1b');
+      expect('Hello'.swapCase(), 'hELLO');
+      expect('a1B'.swapCase(), 'A1b');
     });
   });
 
@@ -81,13 +81,13 @@ void main() {
     });
 
     test('normalizeWhitespace collapses runs and trims', () {
-      expect('  a   b \n c '.normalizeWhitespace, 'a b c');
-      expect('single'.normalizeWhitespace, 'single');
+      expect('  a   b \n c '.normalizeWhitespace(), 'a b c');
+      expect('single'.normalizeWhitespace(), 'single');
     });
 
     test('stripHtmlTags removes markup', () {
-      expect('<p>Hi <b>there</b></p>'.stripHtmlTags, 'Hi there');
-      expect('no tags'.stripHtmlTags, 'no tags');
+      expect('<p>Hi <b>there</b></p>'.stripHtmlTags(), 'Hi there');
+      expect('no tags'.stripHtmlTags(), 'no tags');
     });
   });
 
@@ -108,31 +108,31 @@ void main() {
   });
 
   group('StringX encoding and parsing', () {
-    test('toBase64 round-trips through fromBase64OrNull', () {
-      expect('hello'.toBase64, 'aGVsbG8=');
-      expect('aGVsbG8='.fromBase64OrNull, 'hello');
-      expect('Hello world'.toBase64.fromBase64OrNull, 'Hello world');
+    test('toBase64 round-trips through decodeBase64OrNull', () {
+      expect('hello'.toBase64(), 'aGVsbG8=');
+      expect('aGVsbG8='.decodeBase64OrNull(), 'hello');
+      expect('Hello world'.toBase64().decodeBase64OrNull(), 'Hello world');
     });
 
     test('toBase64 handles non-ASCII text', () {
       const text = 'ជំរាបសួរ';
-      expect(text.toBase64.fromBase64OrNull, text);
+      expect(text.toBase64().decodeBase64OrNull(), text);
     });
 
-    test('fromBase64OrNull returns null on garbage', () {
-      expect('not base64!!!'.fromBase64OrNull, isNull);
+    test('decodeBase64OrNull returns null on garbage', () {
+      expect('not base64!!!'.decodeBase64OrNull(), isNull);
     });
 
     test('toBoolOrNull is lenient but explicit', () {
-      expect('true'.toBoolOrNull, isTrue);
-      expect('YES'.toBoolOrNull, isTrue);
-      expect(' On '.toBoolOrNull, isTrue);
-      expect('1'.toBoolOrNull, isTrue);
-      expect('false'.toBoolOrNull, isFalse);
-      expect('n'.toBoolOrNull, isFalse);
-      expect('0'.toBoolOrNull, isFalse);
-      expect('maybe'.toBoolOrNull, isNull);
-      expect(''.toBoolOrNull, isNull);
+      expect('true'.toBoolOrNull(), isTrue);
+      expect('YES'.toBoolOrNull(), isTrue);
+      expect(' On '.toBoolOrNull(), isTrue);
+      expect('1'.toBoolOrNull(), isTrue);
+      expect('false'.toBoolOrNull(), isFalse);
+      expect('n'.toBoolOrNull(), isFalse);
+      expect('0'.toBoolOrNull(), isFalse);
+      expect('maybe'.toBoolOrNull(), isNull);
+      expect(''.toBoolOrNull(), isNull);
     });
   });
 

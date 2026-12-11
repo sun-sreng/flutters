@@ -35,9 +35,9 @@ void main() {
       expect('b'.isInRangeExclusive('a', 'c'), isTrue);
     });
 
-    test('coerceMin and coerceMax pick an extreme', () {
-      expect('a'.coerceMax('b'), 'b');
-      expect('a'.coerceMin('b'), 'a');
+    test('coerceAtLeast and coerceAtMost pick an extreme', () {
+      expect('a'.coerceAtLeast('b'), 'b');
+      expect('a'.coerceAtMost('b'), 'a');
     });
   });
 
