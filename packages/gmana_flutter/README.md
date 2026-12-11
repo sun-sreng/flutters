@@ -539,7 +539,6 @@ Column(
 GDivider(label: 'OR')
 ```
 
-
 ## Snackbars, Navigation, And Dialogs
 
 `BuildContextX` gives short helpers for common app actions:
